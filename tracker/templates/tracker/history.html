@@ -1,0 +1,42 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block title %}History{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>History</h1><p class="muted">Every tracked month is kept.</p></div></div>
+{% if not months %}
+<section class="card empty"><i data-lucide="history"></i><h2>No history yet</h2><p>Tracked months will appear here.</p></section>
+{% else %}
+<section class="card"><h3>Long-term trend</h3><div class="chart"><canvas id="history"></canvas></div></section>
+<section class="card"><h3>All months</h3><div class="table-scroll"><table class="data">
+  <thead><tr><th>Month</th><th>Completion</th><th>Grade</th><th>Completed</th><th>Missed</th><th>Perfect days</th><th>Open</th></tr></thead>
+  <tbody>{% for m in months %}<tr><td>{{ m.label }}</td><td>{% if m.percentage is None %}–{% else %}{{ m.percentage }}%{% endif %}</td><td>{{ m.grade }}</td><td>{{ m.completed }}</td><td>{{ m.missed }}</td><td>{{ m.perfect_days }}</td>
+    <td><a href="{% url 'tracker' %}?year={{ m.year }}&month={{ m.month }}">Records</a> · <a href="{% url 'report' %}?year={{ m.year }}&month={{ m.month }}">Report</a></td></tr>{% endfor %}</tbody>
+</table></div></section>
+
+<section class="card"><h3>Compare two months</h3>
+  <form class="inline-form" method="get">
+    <select name="a" aria-label="First month">{% for m in months %}<option value="{{ m.key }}" {% if m.key == comparison.a.key %}selected{% endif %}>{{ m.label }}</option>{% endfor %}</select>
+    <select name="b" aria-label="Second month">{% for m in months %}<option value="{{ m.key }}" {% if m.key == comparison.b.key %}selected{% endif %}>{{ m.label }}</option>{% endfor %}</select>
+    <button class="btn">Compare</button>
+  </form>
+  {% if comparison %}
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Measure</th><th>{{ comparison.a.label }}</th><th>{{ comparison.b.label }}</th><th>Change (points)</th></tr></thead>
+    <tbody>
+      <tr><th>Overall</th><td>{{ comparison.a.percentage|default_if_none:"–" }}%</td><td>{{ comparison.b.percentage|default_if_none:"–" }}%</td><td>{{ comparison.change|default_if_none:"–" }}</td></tr>
+      <tr><th>Perfect days</th><td>{{ comparison.a.perfect_days }}</td><td>{{ comparison.b.perfect_days }}</td><td></td></tr>
+      {% for row in comparison.activities %}<tr><td>{{ row.name }}</td>
+        <td>{% if row.a and row.a.percentage is not None %}{{ row.a.percentage }}%{% else %}–{% endif %}</td>
+        <td>{% if row.b and row.b.percentage is not None %}{{ row.b.percentage }}%{% else %}–{% endif %}</td>
+        <td>{{ row.change|default_if_none:"–" }}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="muted">Track at least two months to compare them.</p>{% endif %}
+</section>
+{% endif %}
+{{ payload|json_script:"payload" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'tracker/vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'tracker/js/views.js' %}"></script>
+{% endblock %}

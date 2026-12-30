@@ -1,0 +1,9 @@
+      <thead>
+        <tr><th class="name" rowspan="2" scope="col">{{ heading }}</th>
+          {% for week in weeks %}<th class="week w{{ week.number }}" colspan="{{ week.days|length }}">Week {{ week.number }}</th>{% endfor %}
+          {% if show_progress %}<th rowspan="2">Done</th><th rowspan="2" class="progress-col">Progress</th>{% endif %}
+        </tr>
+        <tr>{% for week in weeks %}{% for day in week.days %}
+          <th class="day w{{ week.number }} {% if day == today %}is-today{% endif %}" scope="col">{{ day.day }}<small>{{ day|date:"D"|slice:":2" }}</small></th>
+        {% endfor %}{% endfor %}</tr>
+      </thead>

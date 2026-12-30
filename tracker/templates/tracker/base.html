@@ -1,0 +1,58 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · HabitFlow</title>
+  <link rel="stylesheet" href="{% static 'tracker/css/app.css' %}?v=welcome-1">
+</head>
+<body class="{% if not user.is_authenticated %}guest{% endif %}">
+  <div id="loader" class="loader" role="progressbar" aria-label="Saving" hidden></div>
+  {% if user.is_authenticated %}
+  <header class="topbar">
+    <a class="brand" href="{% url 'dashboard' %}"><i data-lucide="circle-check-big"></i><span>HabitFlow</span></a>
+    <nav id="navigation" aria-label="Main">
+      {% with page=request.resolver_match.url_name %}
+      <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="{% url 'tracker' %}" {% if page == 'tracker' %}aria-current="page"{% endif %}><i data-lucide="calendar-check"></i><span>Tracker</span></a>
+      <a href="{% url 'manage' %}" {% if page == 'manage' %}aria-current="page"{% endif %}><i data-lucide="list-checks"></i><span>Activities</span></a>
+      <a href="{% url 'analytics' %}" {% if page == 'analytics' %}aria-current="page"{% endif %}><i data-lucide="chart-column"></i><span>Analytics</span></a>
+      <a href="{% url 'report' %}" {% if page == 'report' %}aria-current="page"{% endif %}><i data-lucide="file-text"></i><span>Reports</span></a>
+      <a href="{% url 'history' %}" {% if page == 'history' %}aria-current="page"{% endif %}><i data-lucide="history"></i><span>History</span></a>
+      <a href="{% url 'settings' %}" {% if page == 'settings' %}aria-current="page"{% endif %}><i data-lucide="settings"></i><span>Settings</span></a>
+      {% endwith %}
+    </nav>
+    <div class="account">
+      <span class="who">{{ user.first_name|default:user.username }}</span>
+      <button class="icon-button" id="theme" type="button" aria-label="Switch light or dark mode"><i data-lucide="sun-moon"></i></button>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button class="icon-button" aria-label="Log out"><i data-lucide="log-out"></i></button>
+      </form>
+      <button class="icon-button" id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><i data-lucide="menu"></i></button>
+    </div>
+  </header>
+  <div class="scrim" id="scrim" hidden></div>
+  {% endif %}
+  <div class="main">
+    <main{% if refresh_at and request.method == "GET" %} data-midnight="{{ refresh_at|stringformat:'d' }}" data-follow-current="{{ follow_current|yesno:'yes,no' }}"{% endif %}>{% block content %}{% endblock %}</main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite">
+    {% for message in messages %}<div class="toast {{ message.tags }}">{{ message }}</div>{% endfor %}
+  </div>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <h3>Please confirm</h3>
+      <p id="confirm-text"></p>
+      <menu><button class="btn ghost" value="no">Cancel</button><button class="btn danger" value="yes">Confirm</button></menu>
+    </form>
+  </dialog>
+
+  {% csrf_token %}
+  <script src="{% static 'tracker/vendor/lucide.min.js' %}"></script>
+  <script src="{% static 'tracker/js/app.js' %}?v=midnight-1"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
+

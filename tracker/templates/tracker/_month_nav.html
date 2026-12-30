@@ -1,0 +1,13 @@
+<div class="month-nav">
+  <a class="icon-button" href="?year={{ previous.year }}&month={{ previous.month }}" aria-label="Previous month"><i data-lucide="chevron-left"></i></a>
+  <form method="get">
+    <select name="month" aria-label="Month">
+      {% for number, name in month_choices %}<option value="{{ number }}" {% if number == month %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <select name="year" aria-label="Year">
+      {% for y in year_choices %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn">Go</button></noscript>
+  </form>
+  <a class="icon-button" href="?year={{ following.year }}&month={{ following.month }}" aria-label="Next month"><i data-lucide="chevron-right"></i></a>
+</div>

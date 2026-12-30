@@ -1,0 +1,48 @@
+{% extends "tracker/base.html" %}
+{% block title %}Manage activities{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Manage Activities</h1><p class="muted">{{ month_label }} · {{ running }} of {{ profile.activity_limit }} active slots used</p></div>{% include "tracker/_month_nav.html" %}</div>
+{% if is_past %}<p class="notice">This is a past month, kept as a record. You can add missing activities, but existing ones cannot be edited.</p>{% endif %}
+<div class="actions">
+  <a class="btn" href="{% url 'activity_add' year month %}"><i data-lucide="plus"></i>Add activity</a>
+  {% if copy_source and entries and running < profile.activity_limit %}<form method="post" action="{% url 'month_setup' %}">{% csrf_token %}
+    <input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="btn ghost" name="mode" value="copy">Copy from {{ copy_source }}</button></form>{% endif %}
+</div>
+{% if not entries %}{% include "tracker/_empty.html" %}{% endif %}
+<section class="cards">
+  {% for item in entries %}{% with e=item.entry %}
+  <article class="card activity" style="border-top-color:{{ e.colour_snapshot }}">
+    <h3>{{ e.activity_name_snapshot }}</h3>
+    <p class="muted">{{ e.category_snapshot|default:"Uncategorised" }} · target {{ e.target_days }} days</p>
+    <p class="muted">{{ e.start_date|date:"j M" }} to {{ e.end_date|date:"j M" }}</p>
+    {% if not is_past and e.activity.description %}<p>{{ e.activity.description }}</p>{% endif %}
+    <span class="badge {% if not e.activity.is_active or item.ended %}off{% endif %}">{% if not e.activity.is_active %}Archived{% elif item.ended %}Ended{% else %}Active{% endif %}</span>
+    {% if not is_past and e.activity.is_active %}
+    <div class="actions">
+      <a class="btn small ghost" href="{% url 'activity_edit' e.activity_id year month %}">Edit</a>
+      {% if is_current %}<a class="btn small ghost" href="{% url 'activity_replace' e.activity_id year month %}">Replace</a>{% endif %}
+      <form method="post" action="{% url 'activity_action' e.activity_id 'archive' %}" data-confirm="Archive this activity from today? Past records are kept.">{% csrf_token %}
+        <input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn small danger">Archive</button></form>
+    </div>
+    {% endif %}
+  </article>
+  {% endwith %}{% endfor %}
+</section>
+
+{% if unscheduled %}
+<section class="card"><h3>Not in {{ month_label }}</h3>
+  {% for a in unscheduled %}<form class="row" method="post" action="{% url 'activity_action' a.id 'schedule' %}">{% csrf_token %}
+    <input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <span>{{ a.name }}</span><button class="btn small ghost">Add to month</button></form>{% endfor %}
+</section>
+{% endif %}
+{% if archived %}
+<section class="card"><h3>Archived</h3>
+  {% for a in archived %}<form class="row" method="post" action="{% url 'activity_action' a.id 'restore' %}">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <span>{{ a.name }}</span><button class="btn small ghost">Restore to current month</button></form>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

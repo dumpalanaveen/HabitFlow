@@ -1,0 +1,24 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Analytics</h1><p class="muted">{{ month_label }}</p></div>{% include "tracker/_month_nav.html" %}</div>
+<section class="kpis" id="kpis"></section>
+<section class="grid-2">
+  <article class="card"><h3>Completion breakdown</h3><div class="chart"><canvas id="doughnut"></canvas></div></article>
+  <article class="card"><h3>Weekly comparison</h3><div class="chart"><canvas id="weekly"></canvas></div></article>
+  <article class="card wide"><h3>Daily productivity</h3><div class="chart"><canvas id="daily"></canvas></div></article>
+  <article class="card"><h3>Activity progress</h3><div id="progress"></div></article>
+  <article class="card"><h3>Consistency radar</h3><div class="chart tall"><canvas id="radar"></canvas></div></article>
+  <article class="card wide"><h3>Activity heatmap <small class="muted">12 months to {{ month_label }}</small></h3><div class="heat-scroll"><div class="heatmap" id="heatmap"></div></div>
+    <p class="heat-legend muted">Less <span class="h0"></span><span class="h1"></span><span class="h2"></span><span class="h3"></span><span class="h4"></span> More</p></article>
+  <article class="card wide"><h3>Weekly breakdown</h3><div class="week-cards" id="week-cards"></div></article>
+  <article class="card wide"><h3>Streaks and consistency</h3><div id="streaks"></div></article>
+  <article class="card wide"><h3>Month-by-month history</h3><div class="chart"><canvas id="history"></canvas></div></article>
+</section>
+{{ payload|json_script:"payload" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'tracker/vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'tracker/js/views.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block content %}
+<div class="page-head" id="dashboard-top">
+  <div><h1>Dashboard</h1><p class="muted">{{ today|date:"l, j F Y" }}</p></div>
+  {% include "tracker/_month_nav.html" %}
+</div>
+{% if not has_activities %}{% include "tracker/_empty.html" %}{% endif %}
+
+<section class="card today-card">
+  <div class="ring-wrap">
+    <h2>Today's Activities</h2>
+    <p class="muted">{{ today|date:"j F Y" }}</p>
+    <div class="ring" id="ring"><span id="ring-value">0%</span></div>
+    <dl class="counts">
+      <div><dt>Scheduled</dt><dd id="today-scheduled">0</dd></div>
+      <div><dt>Completed</dt><dd id="today-completed">0</dd></div>
+      <div><dt>Remaining</dt><dd id="today-remaining">0</dd></div>
+    </dl>
+  </div>
+  <div>
+    <p class="celebrate" id="celebrate" hidden>🎉 All done for today. Great work, your consistency is paying off!</p>
+    <ul class="checklist" id="checklist"></ul>
+  </div>
+</section>
+
+<h2 class="section-title">{{ month_label }} at a glance</h2>
+<section class="kpis" id="kpis"></section>
+
+<section class="grid-2">
+  <article class="card"><h3>Monthly completion</h3><div class="chart"><canvas id="doughnut" aria-label="Completed and missed doughnut chart"></canvas></div></article>
+  <article class="card"><h3>Weekly performance</h3><div class="chart"><canvas id="weekly" aria-label="Weekly completion bar chart"></canvas></div></article>
+</section>
+<section class="features" aria-labelledby="features-title">
+  <h2 class="section-title" id="features-title">Explore HabitFlow</h2>
+  <div class="feature-links">
+    <a class="card" href="{% url 'manage' %}?year={{ year }}&amp;month={{ month }}">
+      <i data-lucide="list-checks"></i>
+      <h3>Plan your activities</h3>
+      <p>Choose which days to repeat each habit and set a monthly goal.</p>
+      <span>Manage activities <i data-lucide="arrow-right"></i></span>
+    </a>
+    <a class="card" href="{% url 'tracker' %}?year={{ year }}&amp;month={{ month }}">
+      <i data-lucide="calendar-check"></i>
+      <h3>Track your month</h3>
+      <p>Check off completed habits and see which days you missed on the monthly grid.</p>
+      <span>Open tracker <i data-lucide="arrow-right"></i></span>
+    </a>
+    <a class="card" href="{% url 'analytics' %}?year={{ year }}&amp;month={{ month }}">
+      <i data-lucide="chart-column"></i>
+      <h3>Review your progress</h3>
+      <p>Compare daily completion rates, check streaks and see how close each habit is to its goal.</p>
+      <span>View analytics <i data-lucide="arrow-right"></i></span>
+    </a>
+    <a class="card" href="{% url 'report' %}?year={{ year }}&amp;month={{ month }}">
+      <i data-lucide="file-text"></i>
+      <h3>Save a monthly report</h3>
+      <p>Download a PDF for your records or export a CSV to use in a spreadsheet.</p>
+      <span>Open reports <i data-lucide="arrow-right"></i></span>
+    </a>
+  </div>
+</section>
+<footer class="dashboard-footer">
+  <span class="brand"><i data-lucide="circle-check-big"></i>HabitFlow</span>
+  <small>&copy; {% now "Y" %} HabitFlow</small>
+  <nav aria-label="Dashboard footer">
+    <a href="{% url 'history' %}">History</a>
+    <a href="{% url 'settings' %}">Settings</a>
+    <a href="#dashboard-top">Back to top <i data-lucide="arrow-up"></i></a>
+  </nav>
+</footer>
+{{ payload|json_script:"payload" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'tracker/vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'tracker/js/views.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block title %}{{ month_label }} report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Monthly Report</h1><p class="muted">{{ month_label }}</p></div>{% include "tracker/_month_nav.html" %}</div>
+<div class="actions">
+  <a class="btn" href="{% url 'export' year month 'pdf' %}"><i data-lucide="file-down"></i>Export PDF</a>
+  <a class="btn ghost" href="{% url 'export' year month 'csv' %}"><i data-lucide="table"></i>Export CSV</a>
+</div>
+{% with m=report.month %}
+<section class="card grade">
+  <div><span class="big">{% if m.totals.percentage is None %}–{% else %}{{ m.totals.percentage }}%{% endif %}</span><span class="badge">{{ m.grade }}</span></div>
+  <dl class="counts">
+    <div><dt>Completed</dt><dd>{{ m.totals.completed }}</dd></div>
+    <div><dt>Missed</dt><dd>{{ m.totals.missed }}</dd></div>
+    <div><dt>Perfect days</dt><dd>{{ m.streaks.perfect_days }}</dd></div>
+    <div><dt>Longest perfect streak</dt><dd>{{ m.streaks.month_longest_perfect }}</dd></div>
+    <div><dt>Longest activity streak</dt><dd>{{ m.streaks.month_longest_activity }}</dd></div>
+    <div><dt>vs {{ report.previous_label }}</dt><dd>{% if report.change is None %}–{% else %}{% if report.change > 0 %}+{% endif %}{{ report.change }} pts{% endif %}</dd></div>
+  </dl>
+  <p>Best: <strong>{{ m.best.name|default:"–" }}</strong> · Lowest: <strong>{{ m.worst.name|default:"–" }}</strong></p>
+</section>
+
+<section class="grid-2">
+  <article class="card"><h3>Completion breakdown</h3><div class="chart"><canvas id="doughnut"></canvas></div></article>
+  <article class="card"><h3>Weekly performance</h3><div class="chart"><canvas id="weekly"></canvas></div></article>
+  <article class="card wide"><h3>Daily productivity</h3><div class="chart"><canvas id="daily"></canvas></div></article>
+</section>
+
+<section class="card"><h3>Individual activity performance</h3><div class="table-scroll"><table class="data">
+  <thead><tr><th>Activity</th><th>Completed</th><th>Missed</th><th>Scheduled so far</th><th>Completion</th><th>Target</th></tr></thead>
+  <tbody>{% for a in m.activities %}<tr><td>{{ a.name }}</td><td>{{ a.completed }}</td><td>{{ a.missed }}</td><td>{{ a.elapsed }}</td><td>{% if a.percentage is None %}–{% else %}{{ a.percentage }}%{% endif %}</td><td>{{ a.target }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">No activities this month.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+
+<section class="card"><h3>Weekly breakdown</h3><div class="table-scroll"><table class="data">
+  <thead><tr><th>Week</th><th>Days</th><th>Completed</th><th>Missed</th><th>Scheduled so far</th><th>Completion</th></tr></thead>
+  <tbody>{% for w in m.weeks %}<tr><td>{{ w.number }}</td><td>{{ w.start }}–{{ w.end }}</td><td>{{ w.completed }}</td><td>{{ w.missed }}</td><td>{{ w.elapsed }}</td><td>{% if w.percentage is None %}–{% else %}{{ w.percentage }}%{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endwith %}
+
+<section class="card"><h3>Recommendations</h3><ul class="tips">{% for tip in report.recommendations %}<li>{{ tip }}</li>{% endfor %}</ul></section>
+
+<section class="card"><h3>Personal reflection</h3>
+  <form method="post" class="stack">{% csrf_token %}
+    <label class="sr-only" for="{{ form.notes.id_for_label }}">Notes</label>{{ form.notes }}{{ form.notes.errors }}
+    <button class="btn">Save reflection</button>
+  </form>
+</section>
+{{ payload|json_script:"payload" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'tracker/vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'tracker/js/views.js' %}"></script>
+{% endblock %}

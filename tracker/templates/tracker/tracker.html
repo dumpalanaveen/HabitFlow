@@ -1,0 +1,81 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block title %}{{ month_label }} tracker{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Monthly Tracker</h1><p class="muted">{{ month_label }}</p></div>
+  {% include "tracker/_month_nav.html" %}
+</div>
+
+{% if not rows %}
+  {% include "tracker/_empty.html" %}
+{% else %}
+<ul class="legend">
+  <li><span class="key done"></span>Completed</li><li><span class="key missed"></span>Missed</li>
+  <li><span class="key open"></span>Today</li><li><span class="key future"></span>Future</li>
+  <li><span class="key off"></span>Not scheduled</li>
+</ul>
+<section class="card sheet-card">
+  <div class="sheet-scroll" id="sheet-scroll" tabindex="0">
+    <table class="sheet">
+      {% include "tracker/_sheet_head.html" with heading="Daily activities" show_progress=True %}
+      <tbody>
+        {% for row in rows %}
+        <tr data-entry="{{ row.entry.id }}">
+          <th class="name" scope="row" title="{{ row.entry.activity_name_snapshot }}"><span class="dot" style="background:{{ row.entry.colour_snapshot }}"></span><span>{{ row.entry.activity_name_snapshot }}</span></th>
+          {% for cell in row.cells %}
+          <td class="{% if cell.is_today %}is-today{% endif %}">
+            <input type="checkbox" class="cell {{ cell.state }}" data-entry="{{ row.entry.id }}" data-date="{{ cell.date|date:'Y-m-d' }}"
+              aria-label="{{ row.entry.activity_name_snapshot }}, {{ cell.date|date:'j F' }}"
+              {% if cell.state == 'done' %}checked{% endif %}{% if cell.state == 'future' or cell.state == 'off' %}disabled{% endif %}>
+          </td>
+          {% endfor %}
+          <td class="done-count">0</td>
+          <td class="progress-col"><div class="bar"><span></span></div><small></small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="card sheet-card">
+  <div class="sheet-scroll" tabindex="0" aria-label="Daily and weekly totals">
+    <table class="sheet">
+      {% include "tracker/_sheet_head.html" with heading="Summary" show_progress=False %}
+      <tfoot id="sheet-foot"></tfoot>
+    </table>
+  </div>
+</section>
+<section class="week-donuts" id="week-donuts"></section>
+{% endif %}
+
+<section class="card sheet-card">
+  <h2>Weekly activities <small class="muted">optional, once per week</small></h2>
+  <div class="sheet-scroll">
+    <table class="sheet weekly">
+      <thead><tr><th class="name">Weekly activity</th>{% for i in "12345" %}<th class="week w{{ i }}">Week {{ i }}</th>{% endfor %}<th><span class="sr-only">Delete</span></th></tr></thead>
+      <tbody>
+        {% for task in weekly_tasks %}
+        <tr><th class="name" scope="row"><span>{{ task.name }}</span></th>
+          {% for week in task.weeks %}
+          <td>{% if week.exists %}<input type="checkbox" class="cell weekly-cell {% if week.done %}done{% elif week.future %}future{% else %}open{% endif %}" data-task="{{ task.id }}" data-week="{{ week.number }}" aria-label="{{ task.name }}, week {{ week.number }}" {% if week.done %}checked{% endif %} {% if week.future %}disabled{% endif %}>{% else %}<span class="muted">n/a</span>{% endif %}</td>
+          {% endfor %}
+          <td><form method="post" action="{% url 'weekly_delete' task.id %}" data-confirm="Delete this weekly task and its ticks for {{ month_label }}?">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="icon-button" aria-label="Delete {{ task.name }}"><i data-lucide="trash-2"></i></button></form></td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="muted pad">No weekly tasks yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <form class="inline-form" method="post" action="{% url 'weekly_add' %}">{% csrf_token %}
+    <input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="month" value="{{ month }}">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input name="name" maxlength="100" required placeholder="e.g. Weekly review" aria-label="New weekly task">
+    <button class="btn">Add task</button>
+  </form>
+</section>
+{{ payload|json_script:"payload" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'tracker/js/views.js' %}?v=3"></script>{% endblock %}

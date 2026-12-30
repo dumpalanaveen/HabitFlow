@@ -1,0 +1,20 @@
+<section class="card empty">
+  <i data-lucide="calendar-plus"></i>
+  <h2>No activities for {{ month_label }}</h2>
+  <p>Choose how to set up this month. Records from other months stay as they are.</p>
+  <div class="actions">
+    {% if copy_source %}
+    <form method="post" action="{% url 'month_setup' %}">{% csrf_token %}
+      <input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="month" value="{{ month }}">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn" name="mode" value="copy">Copy from {{ copy_source }}</button>
+    </form>
+    {% endif %}
+    <a class="btn ghost" href="{% url 'activity_add' year month %}">Start fresh</a>
+    <form method="post" action="{% url 'month_setup' %}">{% csrf_token %}
+      <input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="month" value="{{ month }}">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn ghost" name="mode" value="defaults">Use example activities</button>
+    </form>
+  </div>
+</section>

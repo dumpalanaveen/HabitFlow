@@ -1,0 +1,24 @@
+{% extends "tracker/base.html" %}
+{% block title %}Build lasting habits{% endblock %}
+{% block content %}
+<section class="welcome">
+  <header>
+    <a class="brand" href="/"><i data-lucide="circle-check-big"></i>HabitFlow</a>
+    <nav><a href="#features">Features</a><a href="#steps">How it works</a><a href="#reports">Reports</a></nav>
+    <div class="account">
+      <a href="{% url 'login' %}">Sign in</a>
+      <a class="glass" href="{% url 'register' %}">Get started <i data-lucide="arrow-right"></i></a>
+    </div>
+  </header>
+  <div class="intro">
+    <h1>Small days, done<br>well, add up</h1>
+    <p>HabitFlow is a quiet, focused habit tracker. Tick off each day, watch your streaks grow and see honestly how your month is going.</p>
+    <a class="btn" href="{% url 'register' %}">Get started free <i data-lucide="arrow-right"></i></a>
+  </div>
+</section>
+<section class="guide">
+  <article id="features"><i data-lucide="calendar-check"></i><h2>Monthly tracker</h2>See completed, missed and upcoming habits side by side on a single sheet.</article>
+  <article id="steps"><i data-lucide="list-checks"></i><h2>How it works</h2>Choose a habit, set your schedule and check it off each day. Follow your streak on the dashboard.</article>
+  <article id="reports"><i data-lucide="chart-column"></i><h2>Monthly reports</h2>Compare weekly completion rates and download your monthly results as a PDF or CSV.</article>
+</section>
+{% endblock %}
