@@ -83,7 +83,6 @@ input[type=color] { width: 70px; height: 40px; padding: 3px; }
 .stack .actions { flex-direction: row; }
 .errorlist { color: #dc2626; margin: 0; padding-left: 1rem; }
 .narrow { max-width: 560px; }
-.auth { max-width: 420px; margin: 6vh auto; }
 .auth h1 { display: flex; align-items: center; gap: .5rem; } .auth h1 svg { color: var(--green); width: 28px; height: 28px; }
 .auth .btn { align-self: stretch; }
 .inline-form { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
@@ -256,8 +255,40 @@ header a { color:inherit; text-decoration:none }
 .guest { background:#281c13 linear-gradient(#20150f66,#20150f66) fixed }
 .guest:has(.auth) { background:linear-gradient(#24170e66,#24170e66),var(--desk) center/cover fixed }
 .guest main { padding:0; max-width:none }
-.auth { width:min(420px,93%); margin:0 auto; padding:1.35rem }
-main:has(.auth) { display:grid; align-items:center; min-height:100svh; padding-block:2rem }
+.guest main:has(.auth) {
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
+  padding: .5rem .75rem;
+}
+.auth {
+  width: min(404px, 100%);
+  margin: 0;
+  padding: 1.15rem;
+  gap: .6rem;
+  line-height: 1.3;
+}
+.auth p { margin: 0; }
+.auth.login { gap: clamp(.6rem, calc(3svh - .35rem), 1.1rem); }
+.auth p:last-child { text-align: center; }
+.auth > div { gap: .15rem; }
+.auth > div > input:not([type=checkbox]) { margin-top: .25rem; }
+.auth #g_id_onload { display: none; }
+.auth > div:has(#id_use_examples) {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .5rem;
+  font-size: .82rem;
+}
+.auth #id_use_examples { margin: 0; align-self: center; flex: none; }
+.auth input:not([type=checkbox]) { padding-block: .42rem; }
+@media (max-height: 640px) {
+  .auth { gap: .32rem; padding-block: .65rem; }
+  .auth h1 { font-size: 1.25rem; }
+  .auth input:not([type=checkbox]) { padding-block: .32rem; }
+}
 .welcome { --desk:url("../welcome.png"); min-height:100svh; margin:0; padding:0 5vw; display:flex; flex-direction:column; color:white;
   background:linear-gradient(180deg,#21150d55,transparent 25%),linear-gradient(90deg,#21170f44,transparent 80%),var(--desk) center bottom/cover }
 .welcome header { padding:clamp(24px,3.8vh,52px) 0; font-size:clamp(1rem,1.2vw,1.35rem); text-shadow:0 1px 5px #25180d80 }

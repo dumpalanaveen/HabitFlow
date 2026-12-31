@@ -9,4 +9,38 @@
   <button class="btn">Create account</button>
   <p>Already registered? <a href="{% url 'login' %}">Sign in</a></p>
 </form>
+<script>
+  (() => {
+    const password = document.getElementById("id_password1");
+    let hint = document.getElementById("id_password1_helptext");
+    if (!hint) {
+      const error = document.getElementById("id_password1_error");
+      hint = document.createElement("div");
+      hint.id = error.id;
+      hint.className = "helptext";
+      hint.textContent = error.textContent;
+      hint.style.color = "#dc2626";
+      error.replaceWith(hint);
+    }
+    const username = document.getElementById("id_username");
+    const email = document.getElementById("id_email");
+    hint.setAttribute("aria-live", "polite");
+    function checkPassword() {
+      const value = password.value.toLowerCase();
+      const weak = value.length > 0 && (
+        value.length < 8 || /^\d+$/.test(value) ||
+        /^(password|qwerty|letmein|welcome)[\d!@#]*$/.test(value) ||
+        value === username.value.toLowerCase() ||
+        value === email.value.toLowerCase().split("@")[0]
+      );
+      hint.textContent = weak ? "Weak password. Select a stronger one." : "Select a strong password.";
+      hint.style.color = weak ? "#dc2626" : "";
+      password.style.borderColor = weak ? "#dc2626" : "";
+    }
+    for (const field of [password, username, email]) {
+      field.addEventListener("input", checkPassword);
+    }
+    if (password.value) checkPassword();
+  })();
+</script>
 {% endblock %}

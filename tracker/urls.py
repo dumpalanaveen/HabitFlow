@@ -7,8 +7,8 @@ urlpatterns = [
     path("", pages.home, name="home"),
     path("dashboard/", pages.dashboard, name="dashboard"),
     path("register/", auth.register, name="register"),
-    path("login/", auth_views.LoginView.as_view(
-        redirect_authenticated_user=True), name="login"),
+    path("login/", auth.PasswordLogin.as_view(), name="login"),
+    path("verify-email/", auth.verify_email, name="verify_email"),
     path("login/google/", auth.google_login, name="google_login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
 

@@ -1,4 +1,4 @@
-﻿"""Read-mostly pages: dashboard, tracker, analytics, history, settings."""
+"""Read-mostly pages: dashboard, tracker, analytics, history, settings."""
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -136,6 +136,9 @@ def settings_page(request):
              "password": password_form}
     if request.method == "POST" and action in forms and forms[action].is_valid():
         saved = forms[action].save()
+        if action == "profile" and "email" in profile_form.changed_data:
+            profile.verified_email = None
+            profile.save(update_fields=["verified_email"])
         if action == "password":
             update_session_auth_hash(request, saved)
         messages.success(request, "Settings saved.")

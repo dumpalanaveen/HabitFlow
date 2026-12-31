@@ -1,15 +1,44 @@
 from zoneinfo import available_timezones
 
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import password_validation
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
 from .models import Activity, MonthlyReflection, UserProfile
 from .services.dates import month_bounds
 
 
-class RegisterForm(UserCreationForm):
-    email = forms.EmailField(required=False)
+class EmailLoginForm(AuthenticationForm):
+    username = forms.CharField(label="Email or username", max_length=254,
+                               widget=forms.TextInput(attrs={"autocomplete": "username"}))
+
+    def clean(self):
+        identifier = self.cleaned_data.get("username", "")
+        if "@" in identifier:
+            matches = User.objects.filter(email__iexact=identifier)
+            if matches.count() == 1:
+                self.cleaned_data["username"] = matches.get().username
+            elif matches.exists():
+                raise forms.ValidationError("Please sign in with your username.")
+        return super().clean()
+
+
+class AccountEmailForm(forms.ModelForm):
+    email = forms.EmailField(max_length=254)
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].lower()
+        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("This email is already in use.")
+        return email
+
+    class Meta:
+        model = User
+        fields = ["email"]
+
+
+class RegisterForm(UserCreationForm, AccountEmailForm):
     use_examples = forms.BooleanField(
         label="Start with the 7 example activities", required=False, initial=True
     )
@@ -17,6 +46,21 @@ class RegisterForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ["username", "email"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].help_text = ""
+        self.fields["password1"].help_text = "Select a strong password."
+        self.fields["password2"].help_text = ""
+
+    def validate_password_for_user(self, user, password_field_name="password1"):
+        password = self.cleaned_data.get(password_field_name)
+        if password:
+            try:
+                password_validation.validate_password(password, user)
+            except forms.ValidationError as error:
+                self.fields[password_field_name].help_text = ""
+                self.add_error(password_field_name, error.messages[0])
 
 
 class ActivityForm(forms.ModelForm):
@@ -52,7 +96,7 @@ class ActivityForm(forms.ModelForm):
         return cleaned
 
 
-class ProfileForm(forms.ModelForm):
+class ProfileForm(AccountEmailForm):
     class Meta:
         model = User
         fields = ["first_name", "last_name", "email"]

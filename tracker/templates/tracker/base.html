@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
 
-  <meta name="google-site-verification" content="5VwPbTh2INpeYraiS7hO-zqnrEI4XIeDbdSZtmJrQ2k" />
+  <meta name="google-site-verification" content="{{ google_site_verification }}" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -23,7 +23,7 @@
 
   <title>{% block title %}Daily Habit Tracker{% endblock %} · HabitFlow</title>
 
-  <link rel="stylesheet" href="{% static 'tracker/css/app.css' %}?v=welcome-1">
+  <link rel="stylesheet" href="{% static 'tracker/css/app.css' %}?v=auth-6">
 </head>
 <body class="{% if not user.is_authenticated %}guest{% endif %}">
   <div id="loader" class="loader" role="progressbar" aria-label="Saving" hidden></div>

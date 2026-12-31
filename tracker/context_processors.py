@@ -8,5 +8,6 @@ def preferences(request):
     return {
         "theme": profile.theme if profile else "light",
         "account_profile": profile,
+        "google_site_verification": settings.GOOGLE_SITE_VERIFICATION,
         "google_client_id": settings.GOOGLE_CLIENT_ID,
     }

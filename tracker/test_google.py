@@ -2,9 +2,10 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 
+@override_settings(GOOGLE_CLIENT_ID="test-client-id")
 class GoogleLoginTests(TestCase):
     def setUp(self):
         self.claims = dict(sub="123", email="test@example.org", email_verified=True,

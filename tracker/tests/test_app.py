@@ -1,4 +1,8 @@
-from datetime import date
+import re
+from datetime import date, timedelta
+
+from django.core import mail
+from django.utils import timezone
 
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
@@ -17,16 +21,42 @@ class AuthTests(TrackerTestCase):
     def test_registration_seeds_seven_activities_from_today(self):
         client = Client()
         response = client.post(reverse("register"), {
-            "username": "ravi", "password1": "Str0ng!pass-123",
+            "username": "ravi", "email": "ravi@example.com", "password1": "Str0ng!pass-123",
             "password2": "Str0ng!pass-123", "use_examples": "on"})
+        self.assertRedirects(response, reverse("verify_email"))
+        self.assertNotIn("_auth_user_id", client.session)
+        code = re.search(r"\b[0-9]{6}\b", mail.outbox[0].body).group()
+        response = client.post(reverse("verify_email"), {"code": code})
         self.assertRedirects(response, reverse("dashboard"))
+        client.logout()
+        response = client.post(reverse("login"), {
+            "username": "Ravi@example.com", "password": "Str0ng!pass-123"})
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertEqual(len(mail.outbox), 1)
         entries = MonthlyActivity.objects.filter(user__username="ravi")
         self.assertEqual(entries.count(), 7)
         self.assertEqual(entries.first().start_date, self.today)
 
+    def test_first_login_and_expired_code(self):
+        visitor = Client()
+        visitor.post(reverse("login"), {
+            "username": self.user.username, "password": "Str0ng!pass-123"})
+        visitor.post(reverse("verify_email"), {"email": "asha@example.com"})
+        code = re.search(r"\b[0-9]{6}\b", mail.outbox[0].body).group()
+        visitor.post(reverse("verify_email"), {"action": "resend"})
+        self.assertEqual(len(mail.outbox), 1)
+        visitor.post(reverse("verify_email"), {"code": "wrong!"})
+        self.assertNotIn("_auth_user_id", visitor.session)
+        self.profile.verification_sent = timezone.now() - timedelta(minutes=11)
+        self.profile.save(update_fields=["verification_sent"])
+        visitor.post(reverse("verify_email"), {"code": code})
+        self.assertNotIn("_auth_user_id", visitor.session)
+        visitor.post(reverse("verify_email"), {"action": "resend"})
+        self.assertEqual(len(mail.outbox), 2)
+
     def test_weak_password_rejected(self):
         Client().post(reverse("register"), {
-            "username": "weak", "password1": "123", "password2": "123"})
+            "username": "weak", "email": "weak@example.com", "password1": "123", "password2": "123"})
         self.assertFalse(User.objects.filter(username="weak").exists())
 
     def test_public_home(self):
@@ -36,6 +66,10 @@ class AuthTests(TrackerTestCase):
         self.assertContains(response, reverse("login"))
 
     def test_landing_login_and_logout(self):
+        self.user.email = "asha@example.com"
+        self.user.save()
+        self.profile.verified_email = self.user.email
+        self.profile.save()
         visitor = Client()
         response = visitor.post(reverse("login"), {
             "username": self.user.username, "password": "Str0ng!pass-123"})
