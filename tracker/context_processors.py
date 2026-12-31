@@ -1,7 +1,12 @@
+﻿from django.conf import settings
+
 from .services.planning import profile_for
 
 
 def preferences(request):
-    if not request.user.is_authenticated:
-        return {"theme": "system"}
-    return {"theme": profile_for(request.user).theme}
+    profile = profile_for(request.user) if request.user.is_authenticated else None
+    return {
+        "theme": profile.theme if profile else "light",
+        "account_profile": profile,
+        "google_client_id": settings.GOOGLE_CLIENT_ID,
+    }

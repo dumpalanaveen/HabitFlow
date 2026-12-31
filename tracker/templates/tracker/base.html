@@ -42,6 +42,9 @@
       {% endwith %}
     </nav>
     <div class="account">
+      {% if account_profile.google_picture %}
+      <a href="{% url 'settings' %}" aria-label="Profile"><img src="{{ account_profile.google_picture }}" alt="" width="34" height="34" style="display:block;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer"></a>
+      {% endif %}
       <span class="who">{{ user.first_name|default:user.username }}</span>
       <button class="icon-button" id="theme" type="button" aria-label="Switch light or dark mode"><i data-lucide="sun-moon"></i></button>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}

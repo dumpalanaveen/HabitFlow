@@ -1,4 +1,4 @@
-"""Database schema. Analytics are derived from these records and never stored."""
+﻿"""Database schema. Analytics are derived from these records and never stored."""
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
@@ -18,7 +18,9 @@ class UserProfile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile"
     )
-    theme = models.CharField(max_length=10, choices=THEMES, default="system")
+    google_sub = models.CharField(max_length=255, unique=True, blank=True, null=True)
+    google_picture = models.URLField(max_length=2048, blank=True)
+    theme = models.CharField(max_length=10, choices=THEMES, default="light")
     timezone = models.CharField(max_length=64, default=settings.TIME_ZONE)
     activity_limit = models.PositiveSmallIntegerField(
         default=7, validators=[MinValueValidator(1), MaxValueValidator(30)]

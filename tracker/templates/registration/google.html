@@ -1,0 +1,25 @@
+<div id="g_id_onload" data-client_id="{{ google_client_id }}" data-callback="googleSignIn" data-auto_prompt="false"></div>
+<div class="g_id_signin" data-type="standard" data-shape="pill" data-text="continue_with"></div>
+<script>
+  function googleSignIn(response) {
+    const form = document.createElement("form");
+    form.method = "post";
+    form.action = "{% url 'google_login' %}";
+    const fields = {
+      csrfmiddlewaretoken: "{{ csrf_token }}",
+      credential: response.credential,
+      action: "{% if user.is_authenticated %}link{% else %}login{% endif %}",
+      next: "{{ next|escapejs }}"
+    };
+    for (const [name, value] of Object.entries(fields)) {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = name;
+      input.value = value;
+      form.append(input);
+    }
+    document.body.append(form);
+    form.submit();
+  }
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>

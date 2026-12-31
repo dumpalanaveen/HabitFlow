@@ -4,6 +4,7 @@
 <form method="post" class="card stack auth">{% csrf_token %}
   <h1><i data-lucide="circle-check-big"></i> HabitFlow</h1>
   <p class="muted">Create your account</p>
+  {% include "registration/google.html" %}
   {{ form.as_div }}
   <button class="btn">Create account</button>
   <p>Already registered? <a href="{% url 'login' %}">Sign in</a></p>

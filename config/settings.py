@@ -129,3 +129,8 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = int(
         os.environ.get("DJANGO_HSTS_SECONDS", "3600")
     )
+GOOGLE_CLIENT_ID = os.environ.get(
+    "GOOGLE_CLIENT_ID",
+    "995468025212-1hpevpdaug777mpfvksjfh9rn05lcf8t.apps.googleusercontent.com",
+)
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
