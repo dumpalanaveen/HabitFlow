@@ -1,9 +1,9 @@
 {% extends "tracker/base.html" %}
 {% block title %}Create account{% endblock %}
 {% block content %}
+{% include "registration/_art.html" %}
 <form method="post" class="card stack auth">{% csrf_token %}
-  <h1><i data-lucide="circle-check-big"></i> HabitFlow</h1>
-  <p class="muted">Create your account</p>
+  <h1>Create account</h1>
   {% include "registration/google.html" %}
   {{ form.as_div }}
   <button class="btn">Create account</button>

@@ -1,24 +1,43 @@
 {% extends "tracker/base.html" %}
+{% load static %}
 {% block title %}Build lasting habits{% endblock %}
 {% block content %}
 <section class="welcome">
   <header>
-    <a class="brand" href="/"><i data-lucide="circle-check-big"></i>HabitFlow</a>
+    <a class="brand" href="/"><i data-lucide="check"></i>HabitFlow</a>
     <nav><a href="#features">Features</a><a href="#steps">How it works</a><a href="#reports">Reports</a></nav>
-    <div class="account">
-      <a href="{% url 'login' %}">Sign in</a>
-      <a class="glass" href="{% url 'register' %}">Get started <i data-lucide="arrow-right"></i></a>
-    </div>
+    <a class="btn paper" href="{% url 'login' %}">Sign in</a>
   </header>
   <div class="intro">
-    <h1>Small days, done<br>well, add up</h1>
-    <p>HabitFlow is a quiet, focused habit tracker. Tick off each day, watch your streaks grow and see honestly how your month is going.</p>
-    <a class="btn" href="{% url 'register' %}">Get started free <i data-lucide="arrow-right"></i></a>
+    <h1>Small days, done well,<br>add up.</h1>
+    <p>Check off today's habits and see your month take shape.</p>
+    <div class="actions">
+      <a class="btn paper" href="{% url 'register' %}">Get started free</a>
+      <button class="btn outline" type="button" id="try-demo"><i data-lucide="play"></i>Try the tracker</button>
+    </div>
+  </div>
+  {% include "tracker/_phone.html" %}
+  <img class="reader" src="{% static 'tracker/reading.webp' %}" alt="">
+</section>
+<section class="guide" id="features">
+  <h2>Inside HabitFlow</h2>
+  <div class="guide-grid">
+    <article id="steps"><i data-lucide="square-check"></i><h3>Daily check-ins</h3>Pick a habit, set a monthly goal and tick off each day as you go.</article>
+    <article><i data-lucide="calendar-days"></i><h3>Monthly tracker</h3>See completed, missed and upcoming habits together on one calendar.</article>
+    <article id="reports"><i data-lucide="chart-column"></i><h3>Progress reports</h3>Compare weeks, follow your streaks and save your results as a PDF or CSV.</article>
   </div>
 </section>
-<section class="guide">
-  <article id="features"><i data-lucide="calendar-check"></i><h2>Monthly tracker</h2>See completed, missed and upcoming habits side by side on a single sheet.</article>
-  <article id="steps"><i data-lucide="list-checks"></i><h2>How it works</h2>Choose a habit, set your schedule and check it off each day. Follow your streak on the dashboard.</article>
-  <article id="reports"><i data-lucide="chart-column"></i><h2>Monthly reports</h2>Compare weekly completion rates and download your monthly results as a PDF or CSV.</article>
-</section>
+<dialog id="demo" aria-labelledby="demo-title">
+  <form method="dialog">
+    <div class="section-line"><h2 id="demo-title">Try a daily check-in</h2><button class="icon-button" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <p class="muted">Tick a sample habit to see your progress. This demo stays in your browser.</p>
+    <div class="ring"><span aria-live="polite">33%</span></div>
+    <ul class="checklist">
+      <li><label><input type="checkbox" checked>Take a walk</label></li>
+      <li><label><input type="checkbox">Read 20 pages</label></li>
+      <li><label><input type="checkbox">Write in my journal</label></li>
+    </ul>
+    <a class="btn" href="{% url 'register' %}">Create an account</a>
+  </form>
+</dialog>
 {% endblock %}

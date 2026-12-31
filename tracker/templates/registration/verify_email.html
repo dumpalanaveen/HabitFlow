@@ -1,6 +1,7 @@
 {% extends "tracker/base.html" %}
 {% block title %}Verify email{% endblock %}
 {% block content %}
+{% include "registration/_art.html" %}
 <form method="post" class="card stack auth login">
   {% csrf_token %}
   <h1>Verify your email</h1>

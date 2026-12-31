@@ -2,7 +2,7 @@
 {% block title %}Settings{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Settings</h1><p class="muted">Profile, appearance and tracking preferences</p></div></div>
-<section class="grid-2">
+<section class="grid-2 settings-layout">
   <form method="post" class="card stack">{% csrf_token %}<h3>Profile</h3>
     {% if account_profile.google_picture %}
       <img src="{{ account_profile.google_picture }}" alt="Google profile photo" width="88" height="88" style="border-radius:50%;object-fit:cover" referrerpolicy="no-referrer">
@@ -17,7 +17,7 @@
     <button class="btn" name="action" value="profile">Save profile</button></form>
   <form method="post" class="card stack">{% csrf_token %}<h3>Change password</h3>{{ password_form.as_div }}
     <button class="btn" name="action" value="password">Change password</button></form>
-  <form method="post" class="card stack wide">{% csrf_token %}<h3>Preferences and grading</h3>{{ preferences_form.as_div }}
+  <form method="post" class="card stack preferences">{% csrf_token %}<h3>Preferences and grading</h3>{{ preferences_form.as_div }}
     <button class="btn" name="action" value="preferences">Save preferences</button></form>
 </section>
 {% endblock %}

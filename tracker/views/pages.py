@@ -131,6 +131,7 @@ def settings_page(request):
         request.POST if action == "preferences" else None, instance=profile)
     password_form = PasswordChangeForm(
         request.user, request.POST if action == "password" else None)
+    password_form.fields["new_password1"].help_text = ""
     password_form.fields["old_password"].widget.attrs.pop("autofocus", None)
     forms = {"profile": profile_form, "preferences": preferences_form,
              "password": password_form}

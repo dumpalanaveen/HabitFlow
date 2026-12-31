@@ -23,13 +23,13 @@
 
   <title>{% block title %}Daily Habit Tracker{% endblock %} · HabitFlow</title>
 
-  <link rel="stylesheet" href="{% static 'tracker/css/app.css' %}?v=auth-6">
+  <link rel="stylesheet" href="{% static 'tracker/css/app.css' %}?v=flow-2">
 </head>
-<body class="{% if not user.is_authenticated %}guest{% endif %}">
+<body data-page="{{ request.resolver_match.url_name }}" class="{% if not user.is_authenticated %}guest{% endif %}">
   <div id="loader" class="loader" role="progressbar" aria-label="Saving" hidden></div>
   {% if user.is_authenticated %}
   <header class="topbar">
-    <a class="brand" href="{% url 'dashboard' %}"><i data-lucide="circle-check-big"></i><span>HabitFlow</span></a>
+    <a class="brand" href="{% url 'dashboard' %}"><i data-lucide="check"></i><span>HabitFlow</span></a>
     <nav id="navigation" aria-label="Main">
       {% with page=request.resolver_match.url_name %}
       <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
@@ -73,7 +73,7 @@
 
   {% csrf_token %}
   <script src="{% static 'tracker/vendor/lucide.min.js' %}"></script>
-  <script src="{% static 'tracker/js/app.js' %}?v=midnight-1"></script>
+  <script src="{% static 'tracker/js/app.js' %}?v=flow-1"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

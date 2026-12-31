@@ -4,9 +4,17 @@
 <div class="page-head"><div>
   <h1>{% if replaced %}Replace “{{ replaced.name }}”{% elif activity %}Edit activity{% else %}Add activity{% endif %}</h1>
   <p class="muted">{{ month_label }}</p></div></div>
-<form method="post" class="card stack narrow">{% csrf_token %}
+<section class="editor">
+<form method="post" class="card stack activity-form">{% csrf_token %}
   {% if replaced %}<p class="notice">The old activity is archived from today and keeps its history.</p>{% endif %}
   {{ form.as_div }}
   <div class="actions"><button class="btn">Save</button><a class="btn ghost" href="{% url 'manage' %}?year={{ year }}&month={{ month }}">Cancel</a></div>
 </form>
+<aside class="card preview">
+  <h2 id="preview-name">Your activity</h2>
+  <p id="preview-text"></p>
+  <p id="preview-goal"></p>
+  <div id="preview-month"></div>
+</aside>
+</section>
 {% endblock %}

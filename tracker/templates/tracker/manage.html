@@ -10,13 +10,14 @@
     <button class="btn ghost" name="mode" value="copy">Copy from {{ copy_source }}</button></form>{% endif %}
 </div>
 {% if not entries %}{% include "tracker/_empty.html" %}{% endif %}
-<section class="cards">
+{% if entries %}<section class="activity-list">
   {% for item in entries %}{% with e=item.entry %}
-  <article class="card activity" style="border-top-color:{{ e.colour_snapshot }}">
-    <h3>{{ e.activity_name_snapshot }}</h3>
+  <article class="card activity" style="border-left-color:{{ e.colour_snapshot }}">
+    <div><h3>{{ e.activity_name_snapshot }}</h3>
     <p class="muted">{{ e.category_snapshot|default:"Uncategorised" }} · target {{ e.target_days }} days</p>
     <p class="muted">{{ e.start_date|date:"j M" }} to {{ e.end_date|date:"j M" }}</p>
     {% if not is_past and e.activity.description %}<p>{{ e.activity.description }}</p>{% endif %}
+    </div>
     <span class="badge {% if not e.activity.is_active or item.ended %}off{% endif %}">{% if not e.activity.is_active %}Archived{% elif item.ended %}Ended{% else %}Active{% endif %}</span>
     {% if not is_past and e.activity.is_active %}
     <div class="actions">
@@ -31,16 +32,17 @@
   {% endwith %}{% endfor %}
 </section>
 
+{% endif %}
 {% if unscheduled %}
-<section class="card"><h3>Not in {{ month_label }}</h3>
-  {% for a in unscheduled %}<form class="row" method="post" action="{% url 'activity_action' a.id 'schedule' %}">{% csrf_token %}
+<section class="activity-list"><h3>Not in {{ month_label }}</h3>
+  {% for a in unscheduled %}<form class="card row" method="post" action="{% url 'activity_action' a.id 'schedule' %}">{% csrf_token %}
     <input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
     <span>{{ a.name }}</span><button class="btn small ghost">Add to month</button></form>{% endfor %}
 </section>
 {% endif %}
 {% if archived %}
-<section class="card"><h3>Archived</h3>
-  {% for a in archived %}<form class="row" method="post" action="{% url 'activity_action' a.id 'restore' %}">{% csrf_token %}
+<section class="activity-list"><h3>Archived</h3>
+  {% for a in archived %}<form class="card row" method="post" action="{% url 'activity_action' a.id 'restore' %}">{% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
     <span>{{ a.name }}</span><button class="btn small ghost">Restore to current month</button></form>{% endfor %}
 </section>

@@ -23,20 +23,6 @@
     outer.append(inner);
     return outer;
   };
-  const table = (headers, rows) => {
-    const wrap = el("div", "table-scroll");
-    const node = el("table", "data");
-    const head = node.createTHead().insertRow();
-    headers.forEach((h) => head.append(el("th", "", h)));
-    const body = node.createTBody();
-    rows.forEach((row) => {
-      const tr = body.insertRow();
-      row.forEach((value) => tr.insertCell().append(String(value)));
-    });
-    wrap.append(node);
-    return wrap;
-  };
-
   /* ---------- KPI cards and today's checklist ---------- */
   function renderKpis() {
     const box = $("#kpis");
@@ -54,7 +40,28 @@
       ["Lowest activity", m.worst ? m.worst.name : "–", m.worst ? pct(m.worst.percentage) : "", "trending-down"],
       ["Remaining days", m.remaining_days, "after today", "hourglass"],
     ];
-    box.replaceChildren(...items.map(([label, value, note, icon]) => {
+    const highlights = $("#highlights");
+    const featured = highlights ? ["flame", "star", "percent", "hourglass"] : [];
+    if (highlights) {
+      highlights.replaceChildren(...featured.map(key => {
+        const [label, value] = items.find(item => item[3] === key);
+        const card = el("article", "card highlight");
+        const icon = el("i");
+        icon.dataset.lucide = key === "percent" ? "trending-up" : key;
+        const text = el("div");
+        text.append(el("strong", "", value), el("span", "", label));
+        if (key === "hourglass") {
+          const countdown = el("div", "countdown", value);
+          countdown.style.setProperty("--remaining", 100 * value / m.days.length + "%");
+          text.firstChild.remove();
+          card.append(countdown, text);
+        } else {
+          card.append(icon, text);
+        }
+        return card;
+      }));
+    }
+    box.replaceChildren(...items.filter(item => item[3] !== "star" && !featured.includes(item[3])).map(([label, value, note, icon]) => {
       const card = el("article", "card kpi");
       const symbol = el("i");
       symbol.dataset.lucide = icon;
@@ -70,12 +77,25 @@
     const list = $("#checklist");
     if (!list) return;
     const t = data.today;
-    $("#ring").style.setProperty("--value", t.percentage || 0);
-    $("#ring-value").textContent = pct(t.percentage || 0);
+    const m = data.month;
+    const totals = m.totals;
+    const full = totals.scheduled ? Math.round(100 * totals.completed / totals.scheduled) : null;
+    const circles = document.querySelectorAll(".activity-rings circle[pathLength]");
+    $("#ring-value").textContent = t.completed + "/" + t.scheduled;
+    $("#ring-key").replaceChildren(...[t.percentage, totals.percentage, full].map((value, i) => {
+      const circle = circles[i];
+      circle.style.strokeDashoffset = 100 - (value || 0);
+      circle.style.opacity = value ? 1 : 0;
+      const key = el("span", "", ["Today", "Month so far", "Full month"][i] + " " + pct(value));
+      key.style.setProperty("--dot", circle.getAttribute("stroke"));
+      return key;
+    }));
     $("#today-scheduled").textContent = t.scheduled;
     $("#today-completed").textContent = t.completed;
     $("#today-remaining").textContent = t.remaining;
     $("#celebrate").hidden = !(t.scheduled && !t.remaining);
+    $("#daily-count").textContent = t.completed + " of " + t.scheduled + " done";
+    const focused = list.contains(document.activeElement) ? document.activeElement.dataset.entry : null;
     list.replaceChildren(...t.items.map((item) => {
       const li = el("li", item.done ? "done" : "");
       const label = el("label");
@@ -84,28 +104,16 @@
       box.checked = item.done;
       box.dataset.entry = item.entry_id;
       box.dataset.date = t.date;
-      const dot = el("span", "dot");
-      dot.style.background = item.colour;
-      label.append(box, dot, el("span", "title", item.name), el("small", "muted", item.category));
+      const activity = data.month.activities.find(a => a.entry_id === item.entry_id);
+      const detail = activity?.current_streak ? `${activity.current_streak}-day streak` : item.category;
+      const dot = el("span", "activity-dot");
+      dot.style.backgroundColor = item.colour;
+      label.append(box, dot, el("span", "title", item.name), el("small", "muted", detail));
       li.append(label);
       return li;
     }));
+    if (focused) list.querySelector(`[data-entry="${focused}"]`)?.focus({preventScroll:true});
     if (!t.items.length) list.append(el("li", "muted", "Nothing is scheduled for today."));
-  }
-
-  function renderProgress() {
-    const box = $("#progress");
-    if (!box) return;
-    box.replaceChildren(...data.month.activities.map((a) => {
-      const row = el("div", "progress-row");
-      const head = el("div");
-      head.append(el("span", "", a.name), el("strong", "", pct(a.percentage)));
-      row.append(head, bar(a.percentage, a.colour),
-        el("small", "muted", `Target: ${a.completed} of ${a.target} days (${pct(a.target_percentage)})`),
-        bar(a.target_percentage, "#9879a0"));
-      return row;
-    }));
-    if (!data.month.activities.length) box.append(el("p", "muted", "No activities this month."));
   }
 
   /* ---------- Monthly sheet ---------- */
@@ -186,19 +194,6 @@
     }));
   }
 
-  function renderStreaks() {
-    const box = $("#streaks");
-    if (!box) return;
-    const s = data.month.streaks;
-    const name = (x) => (x ? `${x.name} (${x.percentage}%)` : "–");
-    box.replaceChildren(
-      el("p", "", `Perfect-day streak: ${s.current_perfect} current, ${s.longest_perfect} longest. Total perfect days: ${s.total_perfect_days}.`),
-      el("p", "", `Most consistent: ${name(s.most_consistent)}. Least consistent: ${name(s.least_consistent)}.`),
-      table(["Activity", "Current streak", "Longest streak"],
-        data.month.activities.map((a) => [a.name, a.current_streak, a.longest_streak])),
-    );
-  }
-
   /* ---------- Charts ---------- */
   const centreText = {
     id: "centreText",
@@ -218,56 +213,133 @@
   function draw(id, config) {
     const canvas = document.getElementById(id);
     if (!canvas) return;
+    if (id !== "doughnut") {
+      const values = config.data.datasets[0].data;
+      canvas.setAttribute("aria-label", config.data.labels.map((label, i) => label + ": " + pct(values[i])).join(", "));
+    }
     if (charts[id]) {
       charts[id].data = config.data;
       charts[id].update();
     } else {
       config.options = { responsive: true, maintainAspectRatio: false, ...config.options };
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) config.options.animation = false;
+      if (canvas.closest(".plot")) {
+        const css = getComputedStyle(canvas);
+        const color = css.getPropertyValue("--muted").trim();
+        for (const axis of Object.values(config.options.scales)) {
+          axis.ticks = { ...axis.ticks, color };
+          axis.grid = { ...axis.grid, color: css.getPropertyValue("--border").trim() };
+        }
+      }
+      canvas.setAttribute("role", "img");
       charts[id] = new Chart(canvas, config);
     }
   }
 
+  function renderGauges(totals) {
+    const panel = $("#gauges");
+    if (!panel) return;
+    const { percentage, completed, scheduled, missed, pending } = totals;
+    const fraction = scheduled ? completed / scheduled : 0;
+    $("#needle").style.transform = "rotate(" + ((percentage || 0) * 2.7 - 135) + "deg)";
+    $("#needle").style.visibility = percentage == null ? "hidden" : "visible";
+    $("#dial-fill").style.strokeDasharray = (percentage || 0) + " 100";
+    $("#dial-value").textContent = pct(percentage);
+    $("#water").style.transform = "translateY(" + (180 - 160 * fraction) + "px)";
+    $("#water").style.opacity = fraction ? 1 : 0;
+    $("#water-value").textContent = scheduled ? `${completed} / ${scheduled}` : "\u2013";
+    $("#meter-counts").textContent = `${completed} completed   \u00b7   ${missed} missed   \u00b7   ${pending} open today`;
+  }
+
+  function renderLevels(box, rows, weekly) {
+    rows.forEach((row, i) => {
+      const value = row.percentage;
+      const column = box.children[i] || el("div", "level");
+      if (!column.children.length) {
+        const tube = el("div", "tube");
+        tube.append(el("div", "liquid"));
+        column.append(el("strong"), tube, el("span"), el("small"));
+        box.append(column);
+      }
+      const date = weekly ? null : new Date(row.date + "T12:00:00");
+      column.children[0].textContent = value == null ? "\u2013" : Math.round(value) + "%";
+      column.children[2].textContent = weekly ? "W" + row.number : date.toLocaleDateString("en", {weekday:"short"});
+      column.children[3].textContent = weekly ? row.start + "\u2013" + row.end : "";
+      const period = weekly ? data.month.label + ", days " + row.start + "\u2013" + row.end : row.date;
+      column.title = period + ": " + row.completed + " of " + row.scheduled + " completed";
+      column.style.setProperty("--accent", value == null ? "#a69f98" : value >= 80 ? "#76f1ad" : value >= 60 ? "#ffc05c" : "#c1a0ff");
+      column.style.setProperty("--fill", (value || 0) + "%");
+    });
+    while (box.children.length > rows.length) box.lastChild.remove();
+  }
+
   function renderCharts() {
+    if (data.month) renderGauges(data.month.totals);
     if (!window.Chart) return;
-    const style = getComputedStyle(document.documentElement);
-    Chart.defaults.color = style.getPropertyValue("--text").trim();
-    Chart.defaults.borderColor = style.getPropertyValue("--border").trim();
+
+    Chart.defaults.color = "#eee8df";
+    Chart.defaults.borderColor = "#ffffff1c";
     Chart.defaults.font.family = "Inter, sans-serif";
-    const percentScale = { y: { min: 0, max: 100, ticks: { callback: (v) => `${v}%` } } };
+    const amber = ({chart}) => {
+      const area = chart.chartArea;
+      if (!area) return "#ffb34d";
+      const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+      gradient.addColorStop(0, "#a9eb96");
+      gradient.addColorStop(.5, "#ffcf77");
+      gradient.addColorStop(1, "#f59339");
+      return gradient;
+    };
+    const percentScale = () => ({ x: { grid: { display: false } }, y: { min: 0, max: 100, ticks: { callback: (v) => `${v}%` } } });
     const noLegend = { legend: { display: false } };
 
+    const fade = rgb => ({chart}) => {
+      const area = chart.chartArea;
+      if (!area) return "transparent";
+      const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+      gradient.addColorStop(0, "rgba(" + rgb + ",.55)");
+      gradient.addColorStop(1, "rgba(" + rgb + ",.03)");
+      return gradient;
+    };
+    const recent = $("#recent");
+    if (recent) {
+      const end = data.heatmap.findIndex(day => day.date === data.today.date);
+      const days = data.heatmap.slice(Math.max(0, end - 6), end + 1);
+      recent.closest("section").hidden = days.length !== 7;
+      renderLevels(recent, days, false);
+    }
+    if ($("#temperatures")) renderLevels($("#temperatures"), data.month.weeks, true);
     if (data.history) {
       draw("history", { type: "line", data: { labels: data.history.map((h) => h.label), datasets: [{
-        label: "Completion %", data: data.history.map((h) => h.percentage), borderColor: "#9879a0",
-        backgroundColor: "#9879a0", tension: 0.25, pointRadius: 4 }] },
-        options: { scales: percentScale, plugins: noLegend } });
+        label: "Completion %", data: data.history.map((h) => h.percentage), borderColor: "#a678f6", fill: true,
+        backgroundColor: fade("157,100,253"), pointBackgroundColor: "#b08bff", cubicInterpolationMode:"monotone", pointRadius: 4, pointHoverRadius:7 }] },
+        options: { scales: percentScale(), plugins: noLegend } });
     }
     const m = data.month;
     if (!m) return;
     draw("doughnut", { type: "doughnut", plugins: [centreText], data: {
       labels: ["Completed", "Missed", "Open today"],
       datasets: [{ data: [m.totals.completed, m.totals.missed, m.totals.pending],
-        backgroundColor: ["#759461", "#c4775f", "#e49e42"], borderWidth: 0 }] },
+        backgroundColor: ["#ff5919", "#f7aba7", "#f2c45e"], borderWidth: 0 }] },
       options: { cutout: "70%", plugins: { legend: { position: "bottom" } } } });
     draw("weekly", { type: "bar", data: { labels: m.weeks.map((w) => `Week ${w.number}`), datasets: [{
       label: "Completion %", data: m.weeks.map((w) => w.percentage),
-      backgroundColor: ["#e49e42", "#53819c", "#c4775f", "#759461", "#9879a0"], borderRadius: 6 }] },
-      options: { scales: percentScale, plugins: noLegend } });
+      backgroundColor: amber, borderRadius: 10, borderSkipped: false, maxBarThickness: 44 }] },
+      options: { scales: percentScale(), plugins: noLegend } });
     draw("daily", { type: "line", data: { labels: m.days.map((d) => d.day), datasets: [{
-      label: "Completion %", data: m.days.map((d) => d.percentage), borderColor: "#759461",
-      backgroundColor: "rgba(117,148,97,.15)", fill: true, tension: 0.25 }] },
-      options: { scales: percentScale, plugins: noLegend, interaction: { intersect: false, mode: "index" } } });
+      label: "Completion %", data: m.days.map((d) => d.percentage), borderColor: "#ff9824", pointBackgroundColor: "#ff9824",
+      backgroundColor: fade("255,151,39"), fill: true, cubicInterpolationMode:"monotone", pointRadius:2, pointHoverRadius:6 }] },
+      options: { scales: percentScale(), plugins: noLegend, interaction: { intersect: false, mode: "index" } } });
     draw("radar", { type: "radar", data: {
       labels: m.activities.map((a) => (a.name.length > 18 ? `${a.name.slice(0, 17)}…` : a.name)),
       datasets: [{ label: "Completion %", data: m.activities.map((a) => a.percentage || 0),
-        borderColor: "#53819c", backgroundColor: "rgba(59,130,246,.2)" }] },
+        borderColor: "#aff2a2", backgroundColor: "#aff2a229", pointBackgroundColor: "#ffbf66" }] },
       options: { scales: { r: { min: 0, max: 100, ticks: { backdropColor: "transparent" },
         grid: { color: Chart.defaults.borderColor } } }, plugins: noLegend } });
   }
 
   function render() {
-    renderKpis(); renderToday(); renderProgress(); renderSheet();
-    renderWeekCards(); renderStreaks(); renderCharts();
+    renderKpis(); renderToday(); renderSheet();
+    renderWeekCards(); renderCharts();
   }
 
   /* ---------- Saving ticks ---------- */

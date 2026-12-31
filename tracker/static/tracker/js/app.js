@@ -37,6 +37,77 @@ const App = (() => {
     return theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   }
 
+  // The sample tracker never submits anything to the activity API.
+  const demo = $("#demo");
+  if (demo) {
+    const updateDemo = () => {
+      const score = Math.round(100 * demo.querySelectorAll(":checked").length / demo.querySelectorAll("input").length);
+      demo.querySelector(".ring").style.setProperty("--value", score);
+      demo.querySelector(".ring span").textContent = score + "%";
+    };
+    $("#try-demo").onclick = () => demo.showModal();
+    demo.addEventListener("change", updateDemo);
+    updateDemo();
+  }
+
+  document.querySelectorAll('.auth input[type="password"]').forEach(input => {
+    const wrap = document.createElement("div");
+    wrap.className = "password-wrap";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.setAttribute("aria-label", "Show password");
+    toggle.setAttribute("aria-controls", input.id);
+    toggle.setAttribute("aria-pressed", "false");
+    toggle.innerHTML = '<i data-lucide="eye"></i>';
+    toggle.onclick = () => {
+      const reveal = input.type === "password";
+      input.type = reveal ? "text" : "password";
+      toggle.setAttribute("aria-pressed", String(reveal));
+      toggle.innerHTML = reveal ? '<i data-lucide="eye-off"></i>' : '<i data-lucide="eye"></i>';
+      lucide.createIcons();
+    };
+    input.before(wrap);
+    wrap.append(input, toggle);
+  });
+
+  const editor = $(".activity-form");
+  if (editor) {
+    const fields = editor.elements;
+    const start = fields.namedItem("start_date");
+    const first = new Date(start.min + "T12:00:00");
+    const calendar = $("#preview-month");
+    const heading = document.createElement("strong");
+    heading.textContent = first.toLocaleDateString("en", {month:"long", year:"numeric"});
+    calendar.append(heading);
+    for (const weekday of ["Mo","Tu","We","Th","Fr","Sa","Su"]) {
+      const label = document.createElement("small");
+      label.textContent = weekday;
+      calendar.append(label);
+    }
+    const cells = [];
+    for (let day = 1; day <= Number(start.max.slice(-2)); day++) {
+      const cell = document.createElement("span");
+      cell.textContent = day;
+      if (day === 1) cell.style.gridColumnStart = (first.getDay() + 6) % 7 + 1;
+      calendar.append(cell);
+      cells.push(cell);
+    }
+    const updatePreview = () => {
+      $("#preview-name").textContent = fields.namedItem("name").value.trim() || "Your activity";
+      $("#preview-text").textContent = fields.namedItem("description").value;
+      const target = fields.namedItem("target_days").value;
+      $("#preview-goal").textContent = target ? "Monthly target: " + target + (target === "1" ? " day" : " days") : "";
+      const selected = start.validity.valid ? Number(start.value.slice(-2)) : 0;
+      cells.forEach((cell, index) => {
+        cell.classList.toggle("start", index + 1 === selected);
+        cell.classList.toggle("before", index + 1 < selected);
+      });
+      heading.style.borderBottom = "3px solid " + fields.namedItem("colour").value;
+    };
+    editor.addEventListener("input", updatePreview);
+    updatePreview();
+  }
+
   lucide.createIcons();
   document.querySelectorAll(".toast").forEach((node) => setTimeout(() => node.remove(), 4000));
   document.querySelectorAll(".month-nav select").forEach((s) => s.addEventListener("change", () => s.form.submit()));

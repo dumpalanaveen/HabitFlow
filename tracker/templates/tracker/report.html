@@ -27,12 +27,6 @@
   <article class="card wide"><h3>Daily productivity</h3><div class="chart"><canvas id="daily"></canvas></div></article>
 </section>
 
-<section class="card"><h3>Individual activity performance</h3><div class="table-scroll"><table class="data">
-  <thead><tr><th>Activity</th><th>Completed</th><th>Missed</th><th>Scheduled so far</th><th>Completion</th><th>Target</th></tr></thead>
-  <tbody>{% for a in m.activities %}<tr><td>{{ a.name }}</td><td>{{ a.completed }}</td><td>{{ a.missed }}</td><td>{{ a.elapsed }}</td><td>{% if a.percentage is None %}–{% else %}{{ a.percentage }}%{% endif %}</td><td>{{ a.target }}</td></tr>
-  {% empty %}<tr><td colspan="6" class="muted">No activities this month.</td></tr>{% endfor %}</tbody>
-</table></div></section>
-
 <section class="card"><h3>Weekly breakdown</h3><div class="table-scroll"><table class="data">
   <thead><tr><th>Week</th><th>Days</th><th>Completed</th><th>Missed</th><th>Scheduled so far</th><th>Completion</th></tr></thead>
   <tbody>{% for w in m.weeks %}<tr><td>{{ w.number }}</td><td>{{ w.start }}–{{ w.end }}</td><td>{{ w.completed }}</td><td>{{ w.missed }}</td><td>{{ w.elapsed }}</td><td>{% if w.percentage is None %}–{% else %}{{ w.percentage }}%{% endif %}</td></tr>{% endfor %}</tbody>
@@ -51,5 +45,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'tracker/vendor/chart.umd.min.js' %}"></script>
-<script src="{% static 'tracker/js/views.js' %}"></script>
+<script src="{% static 'tracker/js/views.js' %}?v=flow-1"></script>
 {% endblock %}

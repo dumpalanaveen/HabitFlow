@@ -1,36 +1,60 @@
 {% extends "tracker/base.html" %}
 {% load static %}
+{% block title %}Dashboard{% endblock %}
 {% block content %}
 <div class="page-head" id="dashboard-top">
-  <div><h1>Dashboard</h1><p class="muted">{{ today|date:"l, j F Y" }}</p></div>
+  <div><h1>{% if user.first_name %}Hello, {{ user.first_name }}{% else %}Dashboard{% endif %}</h1><p>{{ today|date:"l, j F Y" }}</p></div>
   {% include "tracker/_month_nav.html" %}
 </div>
 {% if not has_activities %}{% include "tracker/_empty.html" %}{% endif %}
-
+<section id="highlights" aria-label="Highlights for {{ month_label }}"></section>
+<div class="day-layout">
 <section class="card today-card">
   <div class="ring-wrap">
     <h2>Today's Activities</h2>
     <p class="muted">{{ today|date:"j F Y" }}</p>
-    <div class="ring" id="ring"><span id="ring-value">0%</span></div>
+    <div class="activity-rings">
+      <svg viewBox="0 0 160 160" aria-hidden="true">
+        <g fill="none" stroke-width="10" transform="rotate(-90 80 80)">
+          <g stroke="var(--border)"><circle cx="80" cy="80" r="72"/><circle cx="80" cy="80" r="58"/><circle cx="80" cy="80" r="44"/></g>
+          <g stroke-linecap="round">
+            <circle cx="80" cy="80" r="72" pathLength="100" stroke="#ff922e"/>
+            <circle cx="80" cy="80" r="58" pathLength="100" stroke="#35c989"/>
+            <circle cx="80" cy="80" r="44" pathLength="100" stroke="#539aff"/>
+          </g>
+        </g>
+      </svg>
+      <strong id="ring-value"></strong>
+    </div>
+    <div id="ring-key"></div>
     <dl class="counts">
       <div><dt>Scheduled</dt><dd id="today-scheduled">0</dd></div>
       <div><dt>Completed</dt><dd id="today-completed">0</dd></div>
       <div><dt>Remaining</dt><dd id="today-remaining">0</dd></div>
     </dl>
   </div>
-  <div>
-    <p class="celebrate" id="celebrate" hidden>🎉 All done for today. Great work, your consistency is paying off!</p>
+  <div class="daily-list">
+    <span class="sr-only" id="daily-count" aria-live="polite"></span>
+    <p class="celebrate" id="celebrate" hidden>All done for today. Great work!</p>
     <ul class="checklist" id="checklist"></ul>
+    <a class="text-action" href="{% url 'activity_add' today.year today.month %}"><i data-lucide="plus"></i>Add habit</a>
   </div>
 </section>
+<section class="card recent instrument" hidden>
+  <h3>Last 7 days</h3>
+  <div class="levels batteries" id="recent"></div>
+</section>
+</div>
+<div class="section-line">
+  <h2>{{ month_label }} at a glance</h2>
+</div>
 
-<h2 class="section-title">{{ month_label }} at a glance</h2>
-<section class="kpis" id="kpis"></section>
 
 <section class="grid-2">
-  <article class="card"><h3>Monthly completion</h3><div class="chart"><canvas id="doughnut" aria-label="Completed and missed doughnut chart"></canvas></div></article>
+  <article class="card"><h3>Monthly completion</h3>{% include "tracker/_gauges.html" %}</article>
   <article class="card"><h3>Weekly performance</h3><div class="chart"><canvas id="weekly" aria-label="Weekly completion bar chart"></canvas></div></article>
 </section>
+<section class="kpis" id="kpis"></section>
 <section class="features" aria-labelledby="features-title">
   <h2 class="section-title" id="features-title">Explore HabitFlow</h2>
   <div class="feature-links">
@@ -61,7 +85,7 @@
   </div>
 </section>
 <footer class="dashboard-footer">
-  <span class="brand"><i data-lucide="circle-check-big"></i>HabitFlow</span>
+  <span class="brand"><i data-lucide="check"></i>HabitFlow</span>
   <small>&copy; {% now "Y" %} HabitFlow</small>
   <nav aria-label="Dashboard footer">
     <a href="{% url 'history' %}">History</a>
@@ -73,5 +97,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'tracker/vendor/chart.umd.min.js' %}"></script>
-<script src="{% static 'tracker/js/views.js' %}"></script>
+<script src="{% static 'tracker/js/views.js' %}?v=flow-1"></script>
 {% endblock %}
