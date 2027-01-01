@@ -7,13 +7,14 @@ from django.shortcuts import redirect, render
 
 from ..forms import PreferencesForm, ProfileForm
 from ..services import analytics, planning
-from ..services.dates import month_dates, week_periods
+from ..services.dates import month_dates, today_for, week_periods
 from .common import context_for, dataset, empty_state_context
+from .android import available as android_available
 
 
 def home(request):
     if not request.user.is_authenticated:
-        return render(request, "tracker/landing.html")
+        return render(request, "tracker/landing.html", {"android_available": android_available()})
     return redirect("dashboard")
 
 
@@ -145,6 +146,8 @@ def settings_page(request):
         messages.success(request, "Settings saved.")
         return redirect("settings")
     return render(request, "tracker/settings.html", {
+        "android_available": android_available(),
+        "today": today_for(profile),
         "profile_form": profile_form,
         "preferences_form": preferences_form,
         "password_form": password_form,

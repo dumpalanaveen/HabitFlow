@@ -24,6 +24,9 @@
   <title>{% block title %}Daily Habit Tracker{% endblock %} · HabitFlow</title>
 
   <link rel="stylesheet" href="{% static 'tracker/css/app.css' %}?v=flow-9">
+  {% if user.is_authenticated %}
+  <link rel="stylesheet" href="{% static 'tracker/css/phone.css' %}">
+  {% endif %}
 </head>
 <body data-page="{{ request.resolver_match.url_name }}" class="{% if not user.is_authenticated %}guest{% endif %}">
   <div id="loader" class="loader" role="progressbar" aria-label="Saving" hidden></div>
@@ -54,6 +57,17 @@
     </div>
   </header>
   <div class="scrim" id="scrim" hidden></div>
+  {% if today %}
+  {% with page=request.resolver_match.url_name %}
+  <nav class="phone-dock" aria-label="Quick links">
+    <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}><i data-lucide="house"></i>Today</a>
+    <a href="{% url 'tracker' %}" {% if page == 'tracker' %}aria-current="page"{% endif %}><i data-lucide="calendar-check"></i>Tracker</a>
+    <a class="new-habit" href="{% url 'activity_add' today.year today.month %}" aria-label="Add habit"><i data-lucide="plus"></i></a>
+    <a href="{% url 'analytics' %}" {% if page == 'analytics' %}aria-current="page"{% endif %}><i data-lucide="chart-column"></i>Stats</a>
+    <a href="{% url 'settings' %}" {% if page == 'settings' %}aria-current="page"{% endif %}><i data-lucide="user"></i>Profile</a>
+  </nav>
+  {% endwith %}
+  {% endif %}
   {% endif %}
   <div class="main">
     <main{% if refresh_at and request.method == "GET" %} data-midnight="{{ refresh_at|stringformat:'d' }}" data-follow-current="{{ follow_current|yesno:'yes,no' }}"{% endif %}>{% block content %}{% endblock %}</main>

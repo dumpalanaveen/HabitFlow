@@ -25,6 +25,10 @@ def env_bool(name, default):
 
 load_env_file(BASE_DIR / ".env")
 
+# Only enable Android distribution after configuring a signed build.
+ANDROID_APK_URL = os.environ.get("ANDROID_APK_URL", "").strip()
+ANDROID_CERT_SHA256 = os.environ.get("ANDROID_CERT_SHA256", "").strip()
+
 DEBUG = env_bool("DJANGO_DEBUG", True)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:

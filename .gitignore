@@ -8,3 +8,12 @@ staticfiles/
 .env.example
 .vscode/
 .local-mail/
+
+.android-tools/
+android/.gradle/
+android/build/
+android/local.properties
+*.jks
+*.keystore
+*.apk
+android/release/

@@ -3,7 +3,7 @@ from django.urls import path, re_path
 from django.http import HttpResponse
 from django.urls import path
 
-from .views import activities, api, auth, pages, reports
+from .views import activities, android, api, auth, pages, reports
 def robots_txt(request):
     content = """User-agent: *
 Allow: /
@@ -12,6 +12,8 @@ Disallow: /admin/
     return HttpResponse(content, content_type="text/plain")
 
 urlpatterns = [
+    path(".well-known/assetlinks.json", android.asset_links, name="asset_links"),
+    path("download/android/", android.download, name="android_download"),
     path("", pages.home, name="home"),
     path("dashboard/", pages.dashboard, name="dashboard"),
     path("register/", auth.register, name="register"),

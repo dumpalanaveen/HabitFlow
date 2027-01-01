@@ -16,6 +16,9 @@
     <div class="actions">
       <a class="start" href="{% url 'register' %}"><span>Get started free</span><i data-lucide="arrow-right"></i></a>
       <button type="button" id="try-demo" class="start"><span>Try the tracker</span><i data-lucide="play" aria-hidden="true"></i></button>
+      {% if android_available %}
+      <a class="start" href="{% url 'android_download' %}"><span>Download Android APK</span><i data-lucide="download"></i></a>
+      {% endif %}
     </div>
   </div>
   {% include "tracker/_phone.html" %}

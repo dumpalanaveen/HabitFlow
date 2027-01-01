@@ -2,6 +2,9 @@
 {% block title %}Settings{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Settings</h1><p class="muted">Profile, appearance and tracking preferences</p></div></div>
+{% if android_available %}
+<a class="btn" href="{% url 'android_download' %}"><i data-lucide="download"></i>Download Android APK</a>
+{% endif %}
 <section class="grid-2 settings-layout">
   <form method="post" class="card stack">{% csrf_token %}<h3>Profile</h3>
     {% if account_profile.google_picture %}

@@ -1,0 +1,22 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+android {
+    namespace 'com.habitflow.tracker'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.habitflow.tracker'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}

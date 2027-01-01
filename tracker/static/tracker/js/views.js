@@ -82,6 +82,10 @@
     const full = totals.scheduled ? Math.round(100 * totals.completed / totals.scheduled) : null;
     const circles = document.querySelectorAll(".activity-rings circle[pathLength]");
     $("#ring-value").textContent = t.completed + "/" + t.scheduled;
+    $("#phone-percent").textContent = Math.round(t.percentage || 0) + "%";
+    $("#phone-total").textContent = t.completed + " of " + t.scheduled + " done";
+    $("#phone-remaining").textContent = !t.scheduled ? "No habits planned" :
+      t.remaining ? t.remaining + " left today" : "All done for today!";
     $("#ring-key").replaceChildren(...[t.percentage, totals.percentage, full].map((value, i) => {
       const circle = circles[i];
       circle.style.strokeDashoffset = 100 - (value || 0);
@@ -108,10 +112,17 @@
       const detail = activity?.current_streak ? `${activity.current_streak}-day streak` : item.category;
       const dot = el("span", "activity-dot");
       dot.style.backgroundColor = item.colour;
+      dot.setAttribute("aria-hidden", "true");
+      const symbol = el("i");
+      const icons = {Routine:"sunrise", Health:"heart-pulse", Study:"graduation-cap",
+        Growth:"book-open", Focus:"target", Sleep:"moon", Fitness:"dumbbell"};
+      symbol.dataset.lucide = Object.hasOwn(icons, item.category) ? icons[item.category] : "leaf";
+      dot.append(symbol);
       label.append(box, dot, el("span", "title", item.name), el("small", "muted", detail));
       li.append(label);
       return li;
     }));
+    lucide.createIcons();
     if (focused) list.querySelector(`[data-entry="${focused}"]`)?.focus({preventScroll:true});
     if (!t.items.length) list.append(el("li", "muted", "Nothing is scheduled for today."));
   }

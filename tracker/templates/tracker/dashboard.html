@@ -4,13 +4,18 @@
 {% block content %}
 <div class="page-head" id="dashboard-top">
   <div><h1>{% if user.first_name %}Hello, {{ user.first_name }}{% else %}Dashboard{% endif %}</h1><p>{{ today|date:"l, j F Y" }}</p></div>
-  {% include "tracker/_month_nav.html" %}
+  <div class="desktop-month">{% include "tracker/_month_nav.html" %}</div>
 </div>
 {% if not has_activities %}{% include "tracker/_empty.html" %}{% endif %}
 <section id="highlights" aria-label="Highlights for {{ month_label }}"></section>
 <div class="day-layout">
 <section class="card today-card">
   <div class="ring-wrap">
+    <div class="phone-summary">
+      <span>Today’s progress</span>
+      <strong id="phone-total"></strong>
+      <small id="phone-remaining"></small>
+    </div>
     <h2>Today's Activities</h2>
     <p class="muted">{{ today|date:"j F Y" }}</p>
     <div class="activity-rings">
@@ -25,6 +30,7 @@
         </g>
       </svg>
       <strong id="ring-value"></strong>
+      <strong id="phone-percent"></strong>
     </div>
     <div id="ring-key"></div>
     <dl class="counts">
@@ -34,6 +40,7 @@
     </dl>
   </div>
   <div class="daily-list">
+    <div class="phone-list-head"><h2>My routine</h2><a href="{% url 'manage' %}">Manage <i data-lucide="chevron-right"></i></a></div>
     <span class="sr-only" id="daily-count" aria-live="polite"></span>
     <p class="celebrate" id="celebrate" hidden>All done for today. Great work!</p>
     <ul class="checklist" id="checklist"></ul>
@@ -47,6 +54,7 @@
 </div>
 <div class="section-line">
   <h2>{{ month_label }} at a glance</h2>
+  <div class="phone-month">{% include "tracker/_month_nav.html" %}</div>
 </div>
 
 
@@ -97,5 +105,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'tracker/vendor/chart.umd.min.js' %}"></script>
-<script src="{% static 'tracker/js/views.js' %}?v=flow-1"></script>
+<script src="{% static 'tracker/js/views.js' %}?v=flow-2"></script>
 {% endblock %}
