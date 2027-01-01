@@ -1,6 +1,7 @@
 {% if google_client_id %}
 <div id="g_id_onload" data-client_id="{{ google_client_id }}" data-callback="googleSignIn" data-auto_prompt="false"></div>
 <div class="g_id_signin" data-type="standard" data-shape="pill" data-text="continue_with"></div>
+{% if not user.is_authenticated %}<span class="or">or</span>{% endif %}
 <script>
   function googleSignIn(response) {
     const form = document.createElement("form");

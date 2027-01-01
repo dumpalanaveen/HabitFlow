@@ -1,8 +1,10 @@
+{% load static %}
 <div class="phone" aria-hidden="true">
-  <strong>Today</strong><small>{% now "D, M j" %}</small>
+  <img src="{% static 'tracker/checkin.png' %}?v=2" alt="">
+  <strong>Today</strong>
   <span><i data-lucide="check"></i>Walk</span>
   <span><i data-lucide="check"></i>Read</span>
-  <span><i data-lucide="check"></i>Meditate</span>
   <span><i></i>Journal</span>
-  <span><i></i>Stretch</span>
+  <b class="streak"><i data-lucide="flame"></i>7 day streak</b>
+  <b class="done"><i data-lucide="circle-check"></i>2 of 3 complete</b>
 </div>

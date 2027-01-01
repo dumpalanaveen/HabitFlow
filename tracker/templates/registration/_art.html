@@ -1,11 +1,13 @@
 {% load static %}
-<aside class="auth-art">
+{% include "tracker/_foliage.html" %}
+<header class="access-head">
   <a class="brand" href="{% url 'home' %}"><i data-lucide="check"></i>HabitFlow</a>
-  {% if request.resolver_match.url_name == "verify_email" %}
-    <img src="{% static 'tracker/envelope.webp' %}" alt="">
-  {% elif request.resolver_match.url_name == "register" %}
-    <img src="{% static 'tracker/reading.webp' %}" alt="">
+  <a class="btn paper" href="{% url 'home' %}">Back to home</a>
+</header>
+<aside class="auth-art">
+  {% if request.resolver_match.url_name == "register" %}
+    <img src="{% static 'tracker/reader.png' %}" alt="">
   {% else %}
-    {% include "tracker/_phone.html" %}
+    <img src="{% static 'tracker/checkin.png' %}?v=2" alt="">
   {% endif %}
 </aside>

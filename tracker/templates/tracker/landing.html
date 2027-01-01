@@ -3,21 +3,23 @@
 {% block title %}Build lasting habits{% endblock %}
 {% block content %}
 <section class="welcome">
+  {% include "tracker/_foliage.html" %}
+  <img class="books-tea" src="{% static 'tracker/books-tea.png' %}" alt="">
   <header>
     <a class="brand" href="/"><i data-lucide="check"></i>HabitFlow</a>
-    <nav><a href="#features">Features</a><a href="#steps">How it works</a><a href="#reports">Reports</a></nav>
+    <nav><a href="/" aria-current="page">Home</a><a href="#features">Features</a><a href="#steps">How it works</a><a href="#reports">Reports</a></nav>
     <a class="btn paper" href="{% url 'login' %}">Sign in</a>
   </header>
   <div class="intro">
-    <h1>Small days, done well,<br>add up.</h1>
-    <p>Check off today's habits and see your month take shape.</p>
+    <h1>Build habits that last.<br>Stay consistent.<br>Achieve more.</h1>
+    <p>Track daily habits and see your month take shape.</p>
     <div class="actions">
-      <a class="btn paper" href="{% url 'register' %}">Get started free</a>
-      <button class="btn outline" type="button" id="try-demo"><i data-lucide="play"></i>Try the tracker</button>
+      <a class="start" href="{% url 'register' %}"><span>Get started free</span><i data-lucide="arrow-right"></i></a>
+      <button type="button" id="try-demo" class="start"><span>Try the tracker</span><i data-lucide="play" aria-hidden="true"></i></button>
     </div>
   </div>
   {% include "tracker/_phone.html" %}
-  <img class="reader" src="{% static 'tracker/reading.webp' %}" alt="">
+
 </section>
 <section class="guide" id="features">
   <h2>Inside HabitFlow</h2>

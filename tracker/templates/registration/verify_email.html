@@ -4,6 +4,7 @@
 {% include "registration/_art.html" %}
 <form method="post" class="card stack auth login">
   {% csrf_token %}
+  <span class="mail-mark" aria-hidden="true"><i data-lucide="mail"></i></span>
   <h1>Verify your email</h1>
   {% if email_form %}
     <p>Enter a unique email address to continue.</p>
