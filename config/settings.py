@@ -134,16 +134,7 @@ GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 
-# In development only, deliver to a private local directory until SMTP is set.
-EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
-EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
-EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
-EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or EMAIL_HOST_USER or "habitflow@localhost"
+EMAIL_BACKEND = "tracker.email_backend.BrevoBackend"
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "").strip()
 EMAIL_TIMEOUT = 10
-EMAIL_FILE_PATH = BASE_DIR / ".local-mail"
-EMAIL_BACKEND = (
-    "django.core.mail.backends.filebased.EmailBackend" if DEBUG and not EMAIL_HOST
-    else "django.core.mail.backends.smtp.EmailBackend"
-)

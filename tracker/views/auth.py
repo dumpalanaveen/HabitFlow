@@ -1,6 +1,5 @@
 import secrets
 from datetime import timedelta
-from smtplib import SMTPException
 from uuid import uuid4
 
 from django.contrib.auth.hashers import check_password, make_password
@@ -146,7 +145,7 @@ def send_code(request, user):
             "If you did not request this, ignore this email.",
             settings.DEFAULT_FROM_EMAIL, [user.email],
         )
-    except (SMTPException, OSError):
+    except OSError:
         delivered = False
     if not delivered:
         UserProfile.objects.filter(pk=profile.pk, verification_hash=profile.verification_hash).update(
@@ -165,7 +164,7 @@ def verify_email(request):
     if not user or user.get_session_auth_hash() != pending["auth"]:
         return redirect("login")
 
-    context = {"email": user.email, "local_mail": settings.EMAIL_BACKEND.endswith("filebased.EmailBackend")}
+    context = {"email": user.email}
     if not user.email or User.objects.filter(email__iexact=user.email).exclude(pk=user.pk).exists():
         form = AccountEmailForm(request.POST or None, instance=user)
         if request.method == "POST" and form.is_valid():

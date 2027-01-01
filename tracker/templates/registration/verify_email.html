@@ -12,7 +12,6 @@
     <button class="btn">Send code</button>
   {% else %}
     <p>Enter the 6-digit code for <strong>{{ email }}</strong>. It expires in 10 minutes.</p>
-    {% if local_mail %}<p class="muted">Development mode saves email in the project's .local-mail folder.</p>{% endif %}
     {% if error %}<p role="alert" class="errorlist">{{ error }}</p>{% endif %}
     <div>
       <label for="code">Verification code</label>
