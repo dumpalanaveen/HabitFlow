@@ -1,7 +1,15 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, re_path
+from django.http import HttpResponse
+from django.urls import path
 
 from .views import activities, api, auth, pages, reports
+def robots_txt(request):
+    content = """User-agent: *
+Allow: /
+Disallow: /admin/
+"""
+    return HttpResponse(content, content_type="text/plain")
 
 urlpatterns = [
     path("", pages.home, name="home"),
@@ -12,6 +20,7 @@ urlpatterns = [
     path("login/google/", auth.google_login, name="google_login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
 
+    path("robots.txt", robots_txt),
     path("tracker/", pages.monthly_tracker, name="tracker"),
     path("analytics/", pages.analytics_page, name="analytics"),
     path("history/", pages.history_page, name="history"),
