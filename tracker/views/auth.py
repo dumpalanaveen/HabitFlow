@@ -78,8 +78,16 @@ def google_login(request):
             else:
                 profile = UserProfile.objects.select_related("user").filter(google_sub=sub).first()
                 if not profile:
-                    if User.objects.filter(email__iexact=email).exists():
-                        return fail("Sign in with your password first, then connect Google in Settings.")
+                    matches = list(User.objects.filter(email__iexact=email)[:2])
+                    if matches:
+                        if len(matches) != 1 or not matches[0].is_active:
+                            return fail("Use your username and password to sign in.")
+                        existing = planning.profile_for(matches[0])
+                        if existing.google_sub:
+                            return fail("Use the Google account already connected to this profile.")
+                        return begin_verification(
+                            request, matches[0], google={"sub": sub, "picture": picture}
+                        )
                     user = User.objects.create_user(
                         username="google_" + uuid4().hex, email=email,
                         first_name=(claims.get("given_name") or email.split("@")[0])[:150],
@@ -115,15 +123,21 @@ class PasswordLogin(LoginView):
         return super().form_valid(form)
 
 
-def begin_verification(request, user, destination="dashboard"):
+def begin_verification(request, user, destination="dashboard", *, google=None):
     request.session.cycle_key()
     request.session["verification"] = {
         "id": user.pk, "email": user.email, "auth": user.get_session_auth_hash(),
         "destination": destination, "started": timezone.now().timestamp(),
+        "google": google, "challenge": secrets.token_hex(16),
     }
     if user.email:
         send_code(request, user)
     return redirect("verify_email")
+
+
+def code_value(request, user, code):
+    challenge = request.session["verification"]["challenge"]
+    return f"{challenge}:{user.email}:{code}"
 
 
 def send_code(request, user):
@@ -132,15 +146,17 @@ def send_code(request, user):
     with transaction.atomic():
         profile = UserProfile.objects.select_for_update().get(user=user)
         if profile.verification_sent and now - profile.verification_sent < timedelta(minutes=1):
-            messages.error(request, "Use the last code or wait one minute before requesting another.")
+            messages.error(request, "Wait one minute, then select Resend code on this page.")
             return
-        profile.verification_hash = make_password(user.email + ":" + code)
+        profile.verification_hash = make_password(code_value(request, user, code))
         profile.verification_sent = now
         profile.verification_attempts = 0
         profile.save(update_fields=["verification_hash", "verification_sent", "verification_attempts"])
     try:
+        subject = ("Connect Google to your HabitFlow account"
+                   if request.session["verification"]["google"] else "Verify your HabitFlow email")
         delivered = send_mail(
-            "Verify your HabitFlow email",
+            subject,
             f"Your HabitFlow verification code is {code}. It expires in 10 minutes. "
             "If you did not request this, ignore this email.",
             settings.DEFAULT_FROM_EMAIL, [user.email],
@@ -158,14 +174,17 @@ def verify_email(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
     pending = request.session.get("verification")
-    if not pending or timezone.now().timestamp() - pending["started"] > 1800:
+    if not pending or not pending.get("challenge") or timezone.now().timestamp() - pending["started"] > 1800:
         return redirect("login")
     user = User.objects.filter(pk=pending["id"], is_active=True, email=pending["email"]).first()
     if not user or user.get_session_auth_hash() != pending["auth"]:
         return redirect("login")
 
-    context = {"email": user.email}
+    google = pending.get("google")
+    context = {"email": user.email, "connecting_google": bool(google)}
     if not user.email or User.objects.filter(email__iexact=user.email).exclude(pk=user.pk).exists():
+        if google:
+            return redirect("login")
         form = AccountEmailForm(request.POST or None, instance=user)
         if request.method == "POST" and form.is_valid():
             form.save()
@@ -181,7 +200,7 @@ def verify_email(request):
             if (not profile.verification_hash or profile.verification_attempts >= 5 or
                     timezone.now() - profile.verification_sent >= timedelta(minutes=10)):
                 context["error"] = "Request a new code to continue."
-            elif len(code) != 6 or not check_password(user.email + ":" + code, profile.verification_hash):
+            elif len(code) != 6 or not check_password(code_value(request, user, code), profile.verification_hash):
                 profile.verification_attempts += 1
                 profile.save(update_fields=["verification_attempts"])
                 context["error"] = "Incorrect code. Please try again."
@@ -189,7 +208,20 @@ def verify_email(request):
                 profile.verified_email = user.email.lower()
                 profile.verification_hash = ""
                 profile.verification_sent = None
-                profile.save(update_fields=["verified_email", "verification_hash", "verification_sent"])
+                fields = ["verified_email", "verification_hash", "verification_sent"]
+                if google:
+                    if profile.google_sub:
+                        messages.error(request, "This profile already has a Google account. Sign in again.")
+                        return redirect("login")
+                    profile.google_sub = google["sub"]
+                    profile.google_picture = google["picture"]
+                    fields.extend(["google_sub", "google_picture"])
+                try:
+                    with transaction.atomic():
+                        profile.save(update_fields=fields)
+                except IntegrityError:
+                    messages.error(request, "Account details changed. Please sign in again.")
+                    return redirect("login")
                 del request.session["verification"]
                 login(request, user)
                 return redirect(pending["destination"])

@@ -5,7 +5,12 @@
 <form method="post" class="card stack auth login">
   {% csrf_token %}
   <span class="mail-mark" aria-hidden="true"><i data-lucide="mail"></i></span>
-  <h1>Verify your email</h1>
+  {% if connecting_google %}
+    <h1>Connect Google</h1>
+    <p>Confirm your existing HabitFlow account once. Next time, you can sign in directly with Google.</p>
+  {% else %}
+    <h1>Verify your email</h1>
+  {% endif %}
   {% if email_form %}
     <p>Enter a unique email address to continue.</p>
     {{ email_form.as_div }}
@@ -17,7 +22,7 @@
       <label for="code">Verification code</label>
       <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required autofocus>
     </div>
-    <button class="btn">Verify and sign in</button>
+    <button class="btn">{% if connecting_google %}Connect Google and sign in{% else %}Verify and sign in{% endif %}</button>
     <button class="btn ghost" name="action" value="resend" formnovalidate>Resend code</button>
   {% endif %}
   <p><a href="{% url 'login' %}">Back to sign in</a></p>

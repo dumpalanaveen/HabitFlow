@@ -3,7 +3,10 @@
 
 New password accounts and existing unverified accounts must enter a six-digit
 code once. Changing the address requires verification at the next password
-sign-in. Google authentication continues through Google.
+sign-in. When a Google sign-in matches one active password account with no
+Google connection, HabitFlow emails a one-time code to that account. Confirming
+the code in the same browser links Google. Later sign-ins use the saved Google
+identity directly. An existing Google connection cannot be replaced this way.
 
 Verification uses the Brevo HTTPS API locally and on Render. Set both values
 in your private local .env and in Render's web service environment.

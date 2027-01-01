@@ -1,6 +1,8 @@
+import re
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core import mail
 from django.test import Client, TestCase, override_settings
 
 from tracker.services.planning import profile_for
@@ -39,3 +41,39 @@ class MobileSignInTests(TestCase):
                                "email_verified": True}
         self.sign_in("/login/google/", credential="test-token", action="login", next="")
         verify.assert_called_once()
+
+
+@override_settings(GOOGLE_CLIENT_ID="test-client")
+@patch("tracker.views.auth.id_token.verify_oauth2_token")
+class GoogleLinkTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("existing", "person@example.com", "test-password")
+        self.profile = profile_for(self.user)
+        self.claims = {"sub": "subject", "email": "Person@example.com", "email_verified": True}
+
+    def test_first_link_then_direct_sign_in(self, verify):
+        verify.return_value = self.claims
+        response = self.client.post("/login/google/", {"credential": "mock"})
+        self.assertRedirects(response, "/verify-email/")
+        self.assertContains(self.client.get("/verify-email/"), "Connect Google and sign in")
+        self.client.post("/verify-email/", {"code": "wrong"})
+        self.profile.refresh_from_db()
+        self.assertIsNone(self.profile.google_sub)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        code = re.search(r"\b\d{6}\b", mail.outbox[0].body).group()
+        self.assertRedirects(self.client.post("/verify-email/", {"code": code}), "/dashboard/")
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.google_sub, "subject")
+        self.client.logout()
+        self.assertRedirects(self.client.post("/login/google/", {"credential": "mock"}), "/dashboard/")
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.user.pk)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_cannot_replace_linked_account(self, verify):
+        verify.return_value = self.claims
+        self.profile.google_sub = "different"
+        self.profile.save()
+        self.assertRedirects(self.client.post("/login/google/", {"credential": "mock"}), "/login/")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertFalse(mail.outbox)
