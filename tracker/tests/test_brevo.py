@@ -16,6 +16,9 @@ class BrevoTests(SimpleTestCase):
         self.assertEqual(self.send_code(), 1)
         args = post.call_args.kwargs
         self.assertEqual(args["headers"]["api-key"], "test")
+        self.assertEqual(args["json"]["sender"], {
+            "name": "HabitFlow", "email": "sender@example.com",
+        })
         self.assertEqual(args["json"]["textContent"], "Code 123456")
         self.assertEqual(args["json"]["to"], [{"email": "user@example.com"}])
 

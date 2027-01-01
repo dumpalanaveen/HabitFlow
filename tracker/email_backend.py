@@ -23,7 +23,7 @@ class BrevoBackend(BaseEmailBackend):
                     "https://api.brevo.com/v3/smtp/email",
                     headers={"api-key": settings.BREVO_API_KEY},
                     json={
-                        "sender": {"email": parseaddr(message.from_email)[1]},
+                        "sender": {"name": "HabitFlow", "email": parseaddr(message.from_email)[1]},
                         "to": [{"email": address} for address in message.to],
                         "subject": message.subject,
                         "textContent": message.body,
