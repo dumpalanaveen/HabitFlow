@@ -1,0 +1,83 @@
+{% extends "tracker/base.html" %}
+{% block title %}Workouts{% endblock %}
+{% block content %}
+{% if in_android %}
+<header class="workout-summary">
+  <h1>Workouts</h1>
+  <p>Manual workouts &middot; Last 7 days</p>
+  <strong>{{ minutes }} min logged</strong>
+</header>
+<div class="fitness-pair">
+  <section class="card">
+    <h2>Active days</h2>
+    <div class="week-ring" style="--days:{{ days }}"><strong>{{ days }} / 7</strong></div>
+  </section>
+  <section class="card">
+    <h2>Steps today</h2>
+    <i data-lucide="footprints"></i>
+    <strong>{{ chart.steps|default_if_none:"&mdash;" }}</strong>
+    <small class="muted">{% if chart.steps != None %}Health Connect{% else %}No sync today{% endif %}</small>
+  </section>
+</div>
+{% include "tracker/_workout_chart.html" with detail=True %}
+{% else %}
+<div class="workout-summary">
+  <h1>Workouts</h1>
+  <p>Manual workouts &middot; Last 7 days</p>
+  <strong>{{ minutes }} min &middot; {{ days }} active day{{ days|pluralize }}</strong>
+</div>
+{% endif %}
+{% if can_sync or health_days %}
+<section class="card stack health-card">
+  <h2><i data-lucide="heart-pulse"></i> Health Connect</h2>
+  {% if can_sync %}
+  <form id="health-upload" action="{% url 'sync_health' %}" method="post" hidden>
+    {% csrf_token %}
+    <input type="hidden" name="sync_key" value="{{ sync_key }}">
+    <input type="hidden" name="steps">
+    <input type="hidden" name="minutes">
+  </form>
+  <a class="btn" href="/android/health/?date={{ today|date:'Y-m-d' }}&amp;zone={{ zone|urlencode }}">Sync today</a>
+  {% if noise_sync %}
+  <a class="btn" href="/android/health/?source=noise&amp;date={{ today|date:'Y-m-d' }}&amp;zone={{ zone|urlencode }}">Sync NoiseFit</a>
+  <small class="muted">Sync your watch in NoiseFit first. Only readings shared with Health Connect are available here.</small>
+  {% endif %}
+  <small class="muted">Preview steps and exercise minutes before saving to {{ user.email|default:user.username }}.</small>
+  {% endif %}
+  {% if health_days %}
+    {% for day in health_days %}
+    <div class="health-row">
+      <strong>{% if day.date == today %}Today{% else %}{{ day.date|date:"j M Y" }}{% endif %}</strong>
+      <span>{% if day.steps != None %}{{ day.steps }} steps{% else %}&mdash;{% endif %}</span>
+      <span>{% if day.minutes != None %}{{ day.minutes }} min{% else %}&mdash;{% endif %}</span>
+    </div>
+    {% endfor %}
+    <details>
+      <summary>Manage imported data</summary>
+      <p>Showing the latest seven synced days. Imported minutes stay separate from manual workouts.</p>
+      <form method="post" action="{% url 'clear_health' %}" data-confirm="Delete all imported days from HabitFlow? Manual workouts and Health Connect data on your phone will stay.">
+        {% csrf_token %}<button class="btn danger">Delete all imported days</button>
+      </form>
+    </details>
+  {% endif %}
+</section>
+{% endif %}
+<form method="post" id="log-workout" class="card stack workout-form">{% csrf_token %}
+  <h2>Log a workout</h2>
+  {{ form.as_div }}
+  <button class="btn">Save workout</button>
+</form>
+<section class="card">
+  <h2>Recent workouts</h2>
+  {% for item in items %}
+  <div class="workout-row">
+    <i data-lucide="dumbbell"></i>
+    <div><strong>{{ item.kind }}</strong><br><small class="muted">{{ item.date|date:"D, j M Y" }}</small></div>
+    <strong>{{ item.minutes }} min</strong>
+    <form method="post" action="{% url 'remove_workout' item.pk %}" data-confirm="Remove this workout?">
+      {% csrf_token %}<button class="icon-button" aria-label="Remove {{ item.kind }} workout"><i data-lucide="trash-2"></i></button>
+    </form>
+  </div>
+  {% empty %}<p class="muted">Your first workout will appear here.</p>{% endfor %}
+</section>
+{% endblock %}

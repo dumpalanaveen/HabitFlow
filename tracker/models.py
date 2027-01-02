@@ -192,3 +192,31 @@ class MonthlyReflection(models.Model):
             ),
             month_constraint("reflection_valid_month"),
         ]
+
+
+class Workout(models.Model):
+    TYPES = [(name, name) for name in (
+        "Walking", "Running", "Cycling", "Strength", "Swimming", "Yoga", "Other"
+    )]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    date = models.DateField()
+    kind = models.CharField(max_length=16, choices=TYPES)
+    minutes = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(1440)])
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        indexes = [models.Index(fields=["user", "date"])]
+
+
+class HealthDay(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    date = models.DateField()
+    steps = models.PositiveIntegerField(null=True)
+    minutes = models.PositiveSmallIntegerField(null=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-date"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "date"], name="unique_health_day"),
+        ]

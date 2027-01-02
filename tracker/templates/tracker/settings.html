@@ -2,7 +2,7 @@
 {% block title %}Settings{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Settings</h1><p class="muted">Profile, appearance and tracking preferences</p></div></div>
-{% if android_available %}
+{% if android_available and not in_android %}
 <a class="btn" href="{% url 'android_download' %}"><i data-lucide="download"></i>Download Android APK</a>
 {% endif %}
 <section class="grid-2 settings-layout">

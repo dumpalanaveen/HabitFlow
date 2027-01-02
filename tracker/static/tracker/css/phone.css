@@ -2,6 +2,32 @@
 .desktop-month { display:contents }
 .checklist .activity-dot svg { display:none }
 
+.workout-summary {
+  background:linear-gradient(115deg,#243f25,#527345); color:white;
+  border-radius:22px; padding:22px;
+}
+.workout-summary p { margin:18px 0 2px; color:#deebcf }
+.workout-summary strong { font-size:1.35rem }
+.workout-form :is(select,input) { width:100%; min-height:46px; margin-top:4px }
+.workout-form button.btn { background:#395e30; border-color:transparent; color:white; min-height:48px; width:100% }
+.workout-row {
+  display:grid; grid-template-columns:auto 1fr auto auto; align-items:center;
+  gap:10px; padding:12px 0; border-top:1px solid var(--border);
+}
+.workout-row .icon-button { width:44px; height:44px }
+.health-card h2 { display:flex; gap:10px; align-items:center; margin:0 }
+.health-card .btn:not(.danger) { background:#395e30; color:white; border:0; min-height:46px; align-self:stretch }
+.health-card summary { cursor:pointer; padding:8px 0 }
+.health-card > .health-row { display:grid; grid-template-columns:1fr 1fr .75fr; align-items:center;
+  gap:6px; padding:10px 0; border-top:1px solid var(--border); font-variant-numeric:tabular-nums }
+.health-row span { text-align:right }
+.android-app .who { display:none }
+.android-app .topbar { margin-bottom:6px }
+@media screen and (min-width:701px) {
+  .android-app .phone-dock { display:flex; justify-content:center; gap:1.5rem; margin-bottom:20px }
+  .android-app .phone-dock a { display:flex; gap:6px; align-items:center; color:inherit }
+}
+
 @media screen and (max-width:700px) {
   html { scroll-padding-bottom:100px }
   body:not(.guest) {
@@ -102,4 +128,41 @@
   #recent .tube { width:14px; background:var(--primary-soft); border:none; box-shadow:none; overflow:hidden }
   #recent .tube::before, #recent .tube::after, #recent small { display:none }
   #recent .liquid { background:var(--leaf); box-shadow:none }
+}
+
+.android-app .day-layout .today-card { grid-template-columns:minmax(0,1fr) }
+.workout-chart { --logged:var(--leaf,#46763d); --synced:#ce8845; padding:15px 16px }
+.workout-title,.workout-title a,.workout-legend,.workout-legend span { display:flex; align-items:center }
+.workout-title { justify-content:space-between }
+.workout-title h2 { margin:0; font-size:18px }
+.workout-chart a { font-size:13px; color:var(--logged); font-weight:600; text-decoration:none }
+.workout-title svg { width:16px }
+.workout-legend { gap:6px 16px; flex-wrap:wrap; margin:6px 0 12px; font-size:12px }
+.workout-legend span::before { content:""; width:9px; height:9px; border-radius:50%; margin-right:5px; background:var(--logged) }
+.workout-legend span + span::before { background:var(--synced) }
+.workout-week { display:grid; grid-template-columns:repeat(7,1fr); margin-bottom:6px }
+.workout-day { text-align:center; color:var(--muted) }
+.workout-day:last-child { color:var(--logged); font-weight:700 }
+.workout-bars { display:flex; gap:3px; justify-content:center; height:60px; margin-bottom:4px }
+.workout-bars i { width:clamp(7px,2.4vw,14px); background:var(--primary-soft); border-radius:9px; display:flex; align-items:end }
+.workout-bars i::after { content:""; height:var(--height); width:100%; background:var(--logged); border-radius:inherit }
+.workout-bars i + i::after { background:var(--synced) }
+
+.fitness-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.fitness-pair .card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:15px 10px; margin:0 }
+.fitness-pair h2 { align-self:flex-start; font-size:16px; margin:0 auto 6px }
+.fitness-pair svg { width:32px; height:32px; color:var(--leaf,#395e30) }
+.fitness-pair strong { font-size:clamp(20px,5.6vw,26px); font-variant-numeric:tabular-nums }
+.week-ring { width:min(100%,108px); aspect-ratio:1; display:grid; place-items:center; position:relative }
+.week-ring::before { content:""; position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(var(--leaf,#395e30) calc(var(--days)*100%/7),var(--primary-soft) 0);
+  mask:radial-gradient(closest-side,transparent 81%,black 83%) }
+@keyframes page-in { from { opacity:0; transform:translateY(7px) } }
+@keyframes bars-in { from { transform:scaleY(0) } }
+@media (prefers-reduced-motion:no-preference) {
+  html:has(.android-app) { scroll-behavior:smooth }
+  .android-app main { animation:page-in 210ms ease-out }
+  .android-app .phone-dock a { transition:transform 140ms ease,color 160ms ease }
+  .android-app .phone-dock a:active { transform:scale(.94) }
+  .android-app .workout-bars i::after { transform-origin:bottom; animation:bars-in 360ms ease-out }
 }

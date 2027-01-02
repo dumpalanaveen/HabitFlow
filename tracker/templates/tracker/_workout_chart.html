@@ -1,0 +1,26 @@
+<section class="card workout-chart">
+  <div class="workout-title">
+    {% if detail %}<h2>Last 7 days</h2><a href="#log-workout">Log workout</a>{% else %}
+    <h2>Workouts</h2>
+    <a href="{% url 'workouts' %}">Last 7 days <i data-lucide="chevron-right"></i></a>{% endif %}
+  </div>
+  <div class="workout-legend">
+    <span>{{ chart.manual }} min logged</span>
+    {% if chart.has_sync %}<span>{{ chart.synced }} min synced</span>{% endif %}
+  </div>
+  <div class="workout-week">
+    {% for day in chart.days %}
+      <div class="workout-day" role="img" aria-label="{{ day.date|date:'D j M' }}, {{ day.manual }} minutes logged{% if day.synced != None %}, {{ day.synced }} minutes synced{% endif %}">
+        <div class="workout-bars">
+          <i style="--height:{{ day.manual_height }}%"></i>
+          {% if chart.has_sync %}<i style="--height:{{ day.synced_height }}%"></i>{% endif %}
+        </div>
+        <small>{{ day.date|date:"D" }}</small>
+      </div>
+    {% endfor %}
+  </div>
+  {% if not detail %}
+  {% if chart.steps != None %}<small>Health Connect today &middot; {{ chart.steps }} steps</small>{% endif %}
+  {% if not chart.manual and not chart.synced %}<a href="{% url 'workouts' %}">Log a workout to start your week</a>{% endif %}
+  {% endif %}
+</section>

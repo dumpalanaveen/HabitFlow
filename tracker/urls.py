@@ -3,7 +3,7 @@ from django.urls import path, re_path
 from django.http import HttpResponse
 from django.urls import path
 
-from .views import activities, android, api, auth, pages, reports
+from .views import activities, android, api, auth, pages, reports, workouts
 def robots_txt(request):
     content = """User-agent: *
 Allow: /
@@ -16,6 +16,10 @@ urlpatterns = [
     path("download/android/", android.download, name="android_download"),
     path("", pages.home, name="home"),
     path("dashboard/", pages.dashboard, name="dashboard"),
+    path("workouts/", workouts.workouts, name="workouts"),
+    path("workouts/sync/", workouts.sync_health, name="sync_health"),
+    path("workouts/clear-health/", workouts.clear_health, name="clear_health"),
+    path("workouts/<int:pk>/remove/", workouts.remove_workout, name="remove_workout"),
     path("register/", auth.register, name="register"),
     path("login/", auth.PasswordLogin.as_view(), name="login"),
     path("verify-email/", auth.verify_email, name="verify_email"),

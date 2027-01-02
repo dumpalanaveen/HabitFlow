@@ -25,18 +25,23 @@
 
   <link rel="stylesheet" href="{% static 'tracker/css/app.css' %}?v=flow-9">
   {% if user.is_authenticated %}
-  <link rel="stylesheet" href="{% static 'tracker/css/phone.css' %}">
+  <link rel="stylesheet" href="{% static 'tracker/css/phone.css' %}?v=1.6">
+  {% if in_android %}
+  <style>@media (prefers-reduced-motion:no-preference) { @view-transition { navigation:auto } }</style>
+  {% endif %}
   {% endif %}
 </head>
-<body data-page="{{ request.resolver_match.url_name }}" class="{% if not user.is_authenticated %}guest{% endif %}">
+<body data-page="{{ request.resolver_match.url_name }}" class="{% if not user.is_authenticated %}guest{% endif %}{% if in_android %} android-app{% endif %}">
   <div id="loader" class="loader" role="progressbar" aria-label="Saving" hidden></div>
   {% if user.is_authenticated %}
   <header class="topbar">
     <a class="brand" href="{% url 'dashboard' %}"><i data-lucide="check"></i><span>HabitFlow</span></a>
+    {% if not in_android %}
     <nav id="navigation" aria-label="Main">
       {% with page=request.resolver_match.url_name %}
       <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
       <a href="{% url 'tracker' %}" {% if page == 'tracker' %}aria-current="page"{% endif %}><i data-lucide="calendar-check"></i><span>Tracker</span></a>
+      <a href="{% url 'workouts' %}" {% if page == 'workouts' %}aria-current="page"{% endif %}><i data-lucide="dumbbell"></i><span>Workouts</span></a>
       <a href="{% url 'manage' %}" {% if page == 'manage' %}aria-current="page"{% endif %}><i data-lucide="list-checks"></i><span>Activities</span></a>
       <a href="{% url 'analytics' %}" {% if page == 'analytics' %}aria-current="page"{% endif %}><i data-lucide="chart-column"></i><span>Analytics</span></a>
       <a href="{% url 'report' %}" {% if page == 'report' %}aria-current="page"{% endif %}><i data-lucide="file-text"></i><span>Reports</span></a>
@@ -44,16 +49,21 @@
       <a href="{% url 'settings' %}" {% if page == 'settings' %}aria-current="page"{% endif %}><i data-lucide="settings"></i><span>Settings</span></a>
       {% endwith %}
     </nav>
+    {% endif %}
     <div class="account">
       {% if account_profile.google_picture %}
       <a href="{% url 'settings' %}" aria-label="Profile"><img src="{{ account_profile.google_picture }}" alt="" width="34" height="34" style="display:block;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer"></a>
       {% endif %}
       <span class="who">{{ user.first_name|default:user.username }}</span>
       <button class="icon-button" id="theme" type="button" aria-label="Switch light or dark mode"><i data-lucide="sun-moon"></i></button>
+      {% if not in_android or request.resolver_match.url_name == 'settings' %}
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}
         <button class="icon-button" aria-label="Log out"><i data-lucide="log-out"></i></button>
       </form>
+      {% endif %}
+      {% if not in_android %}
       <button class="icon-button" id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><i data-lucide="menu"></i></button>
+      {% endif %}
     </div>
   </header>
   <div class="scrim" id="scrim" hidden></div>
@@ -61,9 +71,17 @@
   {% with page=request.resolver_match.url_name %}
   <nav class="phone-dock" aria-label="Quick links">
     <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}><i data-lucide="house"></i>Today</a>
+    {% if in_android %}
+    <a href="{% url 'workouts' %}" {% if page == 'workouts' %}aria-current="page"{% endif %}><i data-lucide="dumbbell"></i>Workouts</a>
+    {% else %}
     <a href="{% url 'tracker' %}" {% if page == 'tracker' %}aria-current="page"{% endif %}><i data-lucide="calendar-check"></i>Tracker</a>
+    {% endif %}
     <a class="new-habit" href="{% url 'activity_add' today.year today.month %}" aria-label="Add habit"><i data-lucide="plus"></i></a>
+    {% if in_android %}
+    <a href="{% url 'manage' %}" {% if page == 'manage' %}aria-current="page"{% endif %}><i data-lucide="list-checks"></i>Habits</a>
+    {% else %}
     <a href="{% url 'analytics' %}" {% if page == 'analytics' %}aria-current="page"{% endif %}><i data-lucide="chart-column"></i>Stats</a>
+    {% endif %}
     <a href="{% url 'settings' %}" {% if page == 'settings' %}aria-current="page"{% endif %}><i data-lucide="user"></i>Profile</a>
   </nav>
   {% endwith %}

@@ -1,6 +1,10 @@
 {% if google_client_id %}
+{% if in_android %}
+<a class="btn ghost" href="/android/google/?client={{ google_client_id|urlencode }}">Continue with Google</a>
+{% else %}
 <div id="g_id_onload" data-client_id="{{ google_client_id }}" data-callback="googleSignIn" data-auto_prompt="false"></div>
 <div class="g_id_signin" data-type="standard" data-shape="pill" data-text="continue_with"></div>
+{% endif %}
 {% if not user.is_authenticated %}<span class="or">or</span>{% endif %}
 <script>
   function googleSignIn(response) {
@@ -24,5 +28,5 @@
     form.submit();
   }
 </script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+{% if not in_android %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
 {% endif %}

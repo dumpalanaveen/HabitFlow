@@ -6,13 +6,17 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.shortcuts import redirect, render
 
 from ..forms import PreferencesForm, ProfileForm
+from ..context_processors import in_android
 from ..services import analytics, planning
 from ..services.dates import month_dates, today_for, week_periods
 from .common import context_for, dataset, empty_state_context
 from .android import available as android_available
+from .workouts import workout_chart
 
 
 def home(request):
+    if in_android(request) and not request.user.is_authenticated:
+        return redirect("login")
     if not request.user.is_authenticated:
         return render(request, "tracker/landing.html", {"android_available": android_available()})
     return redirect("dashboard")
@@ -21,6 +25,8 @@ def home(request):
 @login_required
 def dashboard(request):
     context = context_for(request)
+    if in_android(request):
+        context["workout_chart"] = workout_chart(request.user, context["today"])
     data = dataset(request, context)
     context["payload"] = analytics.payload(
         data, context["profile"], context["year"], context["month"]
@@ -60,6 +66,8 @@ def build_grid(data, year, month):
 
 @login_required
 def monthly_tracker(request):
+    if in_android(request):
+        return redirect("dashboard")
     context = context_for(request)
     data = dataset(request, context)
     year, month = context["year"], context["month"]
